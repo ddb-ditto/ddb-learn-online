@@ -2643,11 +2643,29 @@ with sync_playwright() as pw:
 
         page.goto(f"{ROOT}/science/year-7/states-of-matter/")
         page.wait_for_timeout(500)
+        # Driven by data-stop rather than by label, so renaming a stop is not
+        # the same event as removing one. The labels are asserted separately,
+        # once, which is where a rename should show up.
+        STAGES = (("solid", "Solid"), ("melt", "0 °C"), ("liquid", "Liquid"),
+                  ("boil", "100 °C"), ("gas", "Gas"))
         stops = page.locator(".states .statestop")
-        labels = stops.all_inner_texts()
-        if labels != ["Solid", "Melting", "Liquid", "Boiling", "Gas"]:
+        labels = [t.replace("\u00a0", " ") for t in stops.all_inner_texts()]
+        if labels != [w for _, w in STAGES]:
             fails.append(f"the stops read {labels!r} — they are the sequence "
                          f"the sheet draws and the order is the point")
+        # The two plateaus say a temperature, because the process they are
+        # has two names and which one is true depends on the direction. A
+        # button reading Melting under a heading reading FREEZING is what
+        # that cost. The accessible name has to carry both processes, or the
+        # row says nothing to a screen reader.
+        for key, want_a, want_b in (("melt", "melting", "freezing"),
+                                    ("boil", "boiling", "condensing")):
+            name = (page.locator(f".states [data-stop='{key}']")
+                    .get_attribute("aria-label") or "").lower()
+            if want_a not in name or want_b not in name:
+                fails.append(f"the {key} stop's accessible name is {name!r} — it "
+                             f"shows a temperature, so the name has to say both "
+                             f"{want_a} and {want_b}")
         # The row is a scale: each stop is as wide as its stage is long, so
         # the two plateaus are the slivers they are. Measured wide, because
         # `min-width: max-content` is a floor and on a phone it swallows most
@@ -2660,11 +2678,11 @@ with sync_playwright() as pw:
         page.wait_for_timeout(200)
         widths = page.evaluate("""() => Object.fromEntries(
             [...document.querySelectorAll('.states .statestop')].map(
-                b => [b.textContent.trim(), b.getBoundingClientRect().width]))""")
+                b => [b.dataset.stop, b.getBoundingClientRect().width]))""")
         notes.append("stop widths at 1280: "
                      + ", ".join(f"{k} {v:.0f}px" for k, v in widths.items()))
-        for plateau, a_, b_ in (("Melting", "Solid", "Liquid"),
-                                ("Boiling", "Liquid", "Gas")):
+        for plateau, a_, b_ in (("melt", "solid", "liquid"),
+                                ("boil", "liquid", "gas")):
             if not all(k in widths for k in (plateau, a_, b_)):
                 fails.append(f"no {plateau} stop to measure")
                 continue
@@ -2681,7 +2699,7 @@ with sync_playwright() as pw:
         page.set_viewport_size({"width": 390, "height": 900})
         page.wait_for_timeout(200)
         narrow = page.evaluate("""() => [...document.querySelectorAll('.states .statestop')]
-            .map(b => ({t: b.textContent.trim(), x: b.getBoundingClientRect().x,
+            .map(b => ({t: b.dataset.stop, x: b.getBoundingClientRect().x,
                         w: b.getBoundingClientRect().width,
                         clipped: b.scrollWidth > b.clientWidth + 1}))""")
         notes.append("stops at 390: "
@@ -2698,8 +2716,8 @@ with sync_playwright() as pw:
             page.wait_for_timeout(200)
 
         at = {}
-        for want in ("Solid", "Melting", "Liquid", "Boiling", "Gas"):
-            b_ = page.locator(f".states .statestop:text-is('{want}')")
+        for key, want in STAGES:
+            b_ = page.locator(f".states [data-stop='{key}']")
             if not b_.count():
                 fails.append(f"no {want} stop to drive")
                 continue
@@ -2707,7 +2725,8 @@ with sync_playwright() as pw:
             # The ease is 1.8s and the particles then have to settle into the
             # new state, which the gas is slowest at.
             page.wait_for_timeout(5500)
-            here = [s for s in page.locator(".states .statestop.here").all_inner_texts()]
+            here = [t.replace("\u00a0", " ")
+                    for t in page.locator(".states .statestop.here").all_inner_texts()]
             if here != [want]:
                 fails.append(f"after going to {want} the row marks {here!r} — "
                              f"exactly one stop says where you are")
@@ -2721,12 +2740,12 @@ with sync_playwright() as pw:
             for _ in range(5):
                 shots.append(page.evaluate(PROBE))
                 page.wait_for_timeout(300)
-            at[want] = {
+            at[key] = {
                 "name": page.locator(".states [data-state]").inner_text().strip(),
                 "temp": page.locator(".states [data-temp]").inner_text().strip(),
                 **{k: statistics.median(sh[k] for sh in shots) for k in shots[0]},
             }
-            r = at[want]
+            r = at[key]
             notes.append(f"states {want}: {r['name']} {r['temp']} "
                          f"fill {r['fill']:.2f} top {r['top']:.2f} "
                          f"upper {r['upper']:.2f} {r['colours']} colour(s)")
@@ -2734,14 +2753,14 @@ with sync_playwright() as pw:
         if len(at) == 5:
             # Where the particles are. A solid sits in the bottom half in
             # rows, a liquid pools lower and flatter, a gas is everywhere.
-            if at["Solid"]["top"] < 0.25 or at["Solid"]["fill"] > 0.7:
+            if at["solid"]["top"] < 0.25 or at["solid"]["fill"] > 0.7:
                 fails.append("the solid is not sitting in the bottom of the container")
-            if at["Liquid"]["top"] <= at["Solid"]["top"]:
+            if at["liquid"]["top"] <= at["solid"]["top"]:
                 fails.append("the liquid does not pool below the solid it came from")
-            if at["Liquid"]["upper"] > 0.05:
+            if at["liquid"]["upper"] > 0.05:
                 fails.append(f"the liquid has {at['Liquid']['upper']:.0%} of itself in "
                              f"the top half — that is a gas")
-            if at["Gas"]["fill"] < 0.9 or at["Gas"]["upper"] < 0.15:
+            if at["gas"]["fill"] < 0.9 or at["gas"]["upper"] < 0.15:
                 fails.append("the gas does not fill the container")
 
             # Boiling is the one that shipped wrong. At the plateau half of
@@ -2749,7 +2768,7 @@ with sync_playwright() as pw:
             # state: measured, a liquid fills 0.39 of the box and boiling
             # fills 0.80 to 1.00. The bug had boiling at 0.39/0.61 — the
             # liquid's numbers to two decimal places, held for 24 seconds.
-            if at["Boiling"]["fill"] - at["Liquid"]["fill"] < 0.25:
+            if at["boil"]["fill"] - at["liquid"]["fill"] < 0.25:
                 fails.append(
                     f"boiling fills {at['Boiling']['fill']:.2f} of the container "
                     f"and the liquid fills {at['Liquid']['fill']:.2f} — boiling "
@@ -2759,8 +2778,8 @@ with sync_playwright() as pw:
             # changed and half has not. This is exact rather than statistical
             # — it depends on the queue, not on where anything drifted — so
             # it is the assertion that says a plateau is a mixture.
-            for stage, want_n in (("Solid", 1), ("Melting", 2), ("Liquid", 1),
-                                  ("Boiling", 2), ("Gas", 1)):
+            for stage, want_n in (("solid", 1), ("melt", 2), ("liquid", 1),
+                                  ("boil", 2), ("gas", 1)):
                 if at[stage]["colours"] != want_n:
                     fails.append(f"{stage} draws {at[stage]['colours']} particle "
                                  f"colour(s), expected {want_n}: a plateau is "

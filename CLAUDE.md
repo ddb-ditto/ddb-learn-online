@@ -754,6 +754,37 @@ box and one control, and the state label follows rather than leads.
   outlined: in a row of five, a difference of border weight is not a
   difference anybody notices.
 
+- **The two plateau stops say a temperature, not a process, and that was a
+  reported bug rather than a preference.** Named *Melting* and *Boiling*
+  they were right going up and wrong coming down: arrive at the lower
+  plateau from the gas end and the heading read FREEZING with a filled
+  button directly under it reading *Melting* — a control contradicting the
+  heading in the same glance, with the explanation three lines away in the
+  prose. The direction-aware heading above is what created it, by making
+  the button the only part of the figure that still had one name.
+
+  Every other way out is worse, and each was weighed. Both words on one
+  button is twice the width, which makes the two plateaus the **widest**
+  stops and inverts the scale the row has just become. A button that
+  renames itself with the direction is wrong exactly when it is needed:
+  standing at Gas and wanting to cool, you look for *Freezing* and read
+  *Melting*. Dropping the highlight hides the symptom and keeps the
+  contradiction. Making the heading stop following direction puts the false
+  statement back.
+
+  A temperature is true in both directions — water freezes at its melting
+  point — it is two or three characters so the proportional row survives,
+  and the thermometer already reads 0 and 100 at exactly these stops, so
+  the row and the gauge now corroborate each other instead of arguing. The
+  two words are still in the heading, in the prose, on the cards and in the
+  typing drill, which is where he is assessed on them.
+
+  The accessible name carries both processes, because `0 °C` alone tells a
+  screen reader nothing about what the button does; `check_site.py` asserts
+  it, proved by stripping it. The check also drives the stops by
+  `data-stop` rather than by label now, so renaming one is not the same
+  event as removing one.
+
 - **The row is the scale: each stop is as wide as its stage is long.** Solid
   30% of the energy axis, melting 8, liquid 28, boiling 8, gas 26 — two thin
   slivers between three wide bands, which is the shape of the whole topic
@@ -768,11 +799,13 @@ box and one control, and the state label follows rather than leads.
   is in the stretches, not the points.
 
   `min-width: max-content` is the floor and it is load-bearing: eight per
-  cent of a phone's 358px is 29px, and the word *Melting* needs 48. Every
+  cent of a phone's 358px is 29px, and a word does not fit in it. Every
   stop keeps its label and only the slack is shared out, so at 1280 the
-  measured widths are 177/58/166/56/155 — all but exact — and at 390 they
-  are 67/48/63/44/59, leaning the right way and never broken. Weak where it
-  has to be is the compromise; the failure would be the proportions going
+  measured widths are 178/56/167/56/156 — all but exact — and at 390 they
+  are 74/31/69/44/65. The phone case improved when the plateaus became
+  temperatures: two characters need less floor than *Melting* did, so the
+  compression that was the compromise is largely gone. Weak where it has to
+  be is still the compromise; the failure would be the proportions going
   away, and `check_site.py` measures both: a plateau under 60% of the states
   either side at 1280, and nothing clipped or overlapping at 390. Proved
   against both defects — `flex: 1`, and the floor removed, which clips the

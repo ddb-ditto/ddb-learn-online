@@ -627,12 +627,28 @@ itself, in two parts. `src/data/science/` holds it.
   The source is his class's sheets and nothing outside this repository can
   confirm them. Questions and answers are the sheet's, verbatim.
 
-  Where that is not true it says so **on the page**. The physical-changes
-  sheet was photographed cut off below the diagram, so its recall table is
-  not here; the questions on that page are this repository's reading of the
-  diagram — solid to liquid is melting — and the page carries a note saying
-  exactly that. A revision page that quietly passes off a guess as the
-  teacher's wording is worse than no page, because he would learn the guess.
+  Where that is not true it says so **on the page**. The first sheet sets no
+  recall questions at all — it gives two facts and the states diagram and
+  says to learn them — so the eight questions on *States of matter* were
+  written here from that diagram. The answers are the sheet's words; the
+  questions are not, and the page says so. A revision page that quietly
+  passes off a guess as the teacher's wording is worse than no page, because
+  he would learn the guess.
+
+  **That note said something different and false for a while, and the way it
+  went wrong is the point.** The sheet arrived as two phone screenshots of a
+  wide page, each cut off on the *right*. Read as one picture rather than as
+  two halves, the second looks like a duplicate, and the blank paper below
+  the diagram looks like a photograph that stopped early — so the note
+  claimed a recall table was missing, and asked for a re-photograph that
+  would have shown nothing new. The halves in fact cover the whole sheet and
+  nothing is missing.
+
+  Two things follow. **Lay the shots side by side before concluding anything
+  is absent**, because a wide sheet on a phone is cut off across, not down.
+  And a claim about the source belongs in the data next to what it describes
+  — it was repeated in three replies before anybody questioned it, which is
+  exactly as long as a wrong note lives when nothing checks it.
 
 - **Nothing identifying goes in.** The sheets carry a teacher's name, a class
   code and a school crest. None of those are in the repository and none

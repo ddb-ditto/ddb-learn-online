@@ -1,0 +1,23 @@
+{
+  "number": 2,
+  "slug": "chemical-changes",
+  "title": "Chemical changes",
+  "standfirst": "Ten recall questions, word for word off the sheet. You are assessed on these.",
+  "summary": "The ten recall questions set as Homework 2 — reactants, products, and the signs a reaction has happened.",
+  "due": "2026-12-08",
+  "assessed": "Homework 2 — assessed on the due date",
+  "minutes": 15,
+  "facts": [],
+  "recall": [
+    { "q": "What is made in a chemical reaction?", "a": "New substance", "syllables": "new / sub-stance" },
+    { "q": "Complete the equation: Iron + ______ → Iron Oxide", "a": "Oxygen", "syllables": "ox-y-gen" },
+    { "q": "What do we call the substances at the end of a chemical reaction?", "a": "Products", "syllables": "prod-ucts" },
+    { "q": "What sign of a chemical change is measured using a thermometer?", "a": "Changing temperature", "syllables": "chang-ing / tem-per-a-ture" },
+    { "q": "Chemical changes cannot usually be changed back. State the name used to describe this type of change.", "a": "Irreversible", "syllables": "ir-re-vers-i-ble" },
+    { "q": "What sign of a chemical reaction is seen when bread turns into toast?", "a": "Colour change", "syllables": "col-our / change" },
+    { "q": "What name is given to a solid product from clear liquid reactants?", "a": "Precipitate" },
+    { "q": "State the scientific name for \"fizzing\".", "a": "Effervescence", "syllables": "ef-fer-ves-cence" },
+    { "q": "What symbol shows a chemical reaction has taken place?", "a": "→", "symbol": true },
+    { "q": "What do we call the substances at the start of a chemical reaction?", "a": "Reactants", "syllables": "re-ac-tants" }
+  ]
+}

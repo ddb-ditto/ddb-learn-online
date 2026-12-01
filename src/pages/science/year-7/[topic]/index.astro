@@ -1,0 +1,97 @@
+---
+/**
+ * One recall sheet: the facts, the particle model where it helps, the cards
+ * and a drill that marks itself.
+ *
+ * The questions and answers are the sheet's, verbatim. Nothing here invents
+ * science, for the same reason the French packs invent no French: the source
+ * is his class's work and nothing outside this repository can confirm it.
+ */
+import { getCollection } from "astro:content";
+import Base from "../../../../layouts/Base.astro";
+import Breadcrumbs from "../../../../components/Breadcrumbs.astro";
+import Countdown from "../../../../components/Countdown.astro";
+import Flashcards from "../../../../components/Flashcards.astro";
+import Note from "../../../../components/Note.astro";
+import Section from "../../../../components/Section.astro";
+import StatesOfMatter from "../../../../components/StatesOfMatter.astro";
+
+export async function getStaticPaths() {
+  const topics = await getCollection("scienceTopics");
+  return topics.map((t) => ({ params: { topic: t.data.slug }, props: { t } }));
+}
+const { t } = Astro.props;
+const d = t.data;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+/** Cards, derived from the recall table the way the French ones are. */
+const cards = d.recall.map((r) => ({
+  d: d.title, t: "rule" as const, f: r.q, m: r.a,
+  ...(r.syllables ? { s: r.syllables } : {}),
+}));
+
+/** Everything that can honestly be typed: a symbol cannot. */
+const typed = d.recall.filter((r) => !r.symbol);
+---
+<Base
+  title={`${d.title} — Year 7 Science`}
+  eyebrow="Year 7 Science"
+  heading={d.title}
+  standfirst={d.standfirst}
+  description={d.summary}
+>
+  <Breadcrumbs slot="nav" trail={[
+    { label: "Home", href: `${base}/` },
+    { label: "Year 7 Science", href: `${base}/science/year-7/` },
+    { label: d.title },
+  ]} />
+
+  <p class="packtime">{d.assessed} · <Countdown date={d.due} /></p>
+
+  {d.derived && (
+    <Note lead={"Where these questions came from"}>
+      <p>{d.derived}</p>
+    </Note>
+  )}
+
+  {d.facts.length > 0 && (
+    <>
+      <Section kicker="Off the sheet">What it says</Section>
+      <ul class="plain">{d.facts.map((f) => <li>{f}</li>)}</ul>
+    </>
+  )}
+
+  {d.slug === "physical-and-chemical-changes" && (
+    <>
+      <Section kicker="The bit a diagram cannot show">Heating a solid</Section>
+      <StatesOfMatter />
+    </>
+  )}
+
+  <Section kicker="Learn them">Cards</Section>
+  <Flashcards cards={cards} practise scope={`sci7-${d.slug}`} />
+
+  <Section kicker="Then">Write them out</Section>
+  <p class="exintro">Type the answer. Spelling counts — it is what you are marked on.</p>
+  <ol class="recall" data-recall>
+    {typed.map((r) => (
+      <li>
+        <p class="rq">{r.q}</p>
+        <input type="text" class="exinput" data-answer={r.a} autocomplete="off"
+               spellcheck="false" aria-label="Your answer" />
+        <button type="button" class="exbtn rcheck">Check</button>
+        <p class="rsaid" hidden></p>
+      </li>
+    ))}
+  </ol>
+
+  <footer class="noprint" slot="footer">
+    <span>Year 7 Science · {d.title}</span>
+    <span><a href={`${base}/science/year-7/`}>← Year 7 Science</a></span>
+  </footer>
+</Base>
+
+<script>
+  import "../../../../scripts/states";
+  import "../../../../scripts/recall";
+</script>

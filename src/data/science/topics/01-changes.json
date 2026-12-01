@@ -1,0 +1,49 @@
+{
+  "number": 1,
+  "slug": "physical-and-chemical-changes",
+  "title": "Physical and chemical changes",
+  "standfirst": "The three states of matter, and what melting, freezing, evaporating and condensing do to the particles.",
+  "summary": "States of matter and the changes between them — the recall sheet set as Homework 1.",
+  "due": "2026-12-04",
+  "assessed": "Homework 1 — assessed on the due date",
+  "minutes": 15,
+  "facts": [
+    "Materials can exist in three states of matter.",
+    "Matter is broken down into tiny pieces called particles."
+  ],
+  "recall": [
+    {
+      "q": "What is a solid to a liquid called?",
+      "a": "Melting"
+    },
+    {
+      "q": "What is a liquid to a solid called?",
+      "a": "Freezing"
+    },
+    {
+      "q": "What is a liquid to a gas called?",
+      "a": "Evaporating"
+    },
+    {
+      "q": "What is a gas to a liquid called?",
+      "a": "Condensing"
+    },
+    {
+      "q": "What is the temperature at which a solid melts called?",
+      "a": "Melting point"
+    },
+    {
+      "q": "What is the temperature at which a liquid boils called?",
+      "a": "Boiling point"
+    },
+    {
+      "q": "What is matter broken down into?",
+      "a": "Particles"
+    },
+    {
+      "q": "How many states of matter can materials exist in?",
+      "a": "Three"
+    }
+  ],
+  "derived": "These questions are read off the diagram on the sheet — solid to liquid is melting, and so on. They are not the sheet's own wording: the photograph is cut off below the diagram, so whatever recall table it sets underneath is not here. Check it against the paper before relying on it."
+}

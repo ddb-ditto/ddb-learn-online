@@ -1,0 +1,58 @@
+---
+/**
+ * Year 7 science: the topics, and when each one is assessed.
+ *
+ * Same job as the French hub and the same shape, because it is the same
+ * situation: dated school assessments rather than a course anybody designed.
+ */
+import { getCollection } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import CardGrid from "../../../components/CardGrid.astro";
+import Countdown from "../../../components/Countdown.astro";
+import Section from "../../../components/Section.astro";
+// The date lives in the data, not here: a calendar year written into a
+// page is the thing check_text.py exists to catch, and the rule that
+// keeps French's dates in its test files applies to this just the same.
+import endTest from "../../../data/science/test.json";
+
+const topics = (await getCollection("scienceTopics")).sort(
+  (a, b) => a.data.number - b.data.number,
+);
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+<Base
+  title="Year 7 Science"
+  eyebrow="Year 7 Science"
+  heading="Physical and chemical changes"
+  standfirst="The recall sheets, drilled — and the states of matter as particles rather than three boxes."
+  description="Year 7 science revision: physical and chemical changes, the recall questions set for homework, and an interactive particle model."
+>
+  <Breadcrumbs slot="nav" trail={[
+    { label: "Home", href: `${base}/` },
+    { label: "Year 7 Science" },
+  ]} />
+
+  <Section kicker="Two sheets">What is set</Section>
+  <CardGrid>
+    {topics.map((t) => (
+      <a class="door" href={`${base}/science/year-7/${t.data.slug}/`}>
+        <span class="kicker">Homework {t.data.number}</span>
+        <span class="title">{t.data.title}</span>
+        <span class="blurb">{t.data.summary}</span>
+        <span class="foot">
+          <span class="count">{t.data.recall.length} to learn · {t.data.minutes} min</span>
+          <Countdown date={t.data.due} />
+        </span>
+      </a>
+    ))}
+  </CardGrid>
+
+  <Section kicker="Then">{endTest.title}</Section>
+  <p>{endTest.covers} <Countdown date={endTest.date} /></p>
+
+  <footer class="noprint" slot="footer">
+    <span>Year 7 Science</span>
+    <span><a href={`${base}/`}>← Home</a></span>
+  </footer>
+</Base>

@@ -1,0 +1,61 @@
+---
+/**
+ * Heating a solid, as particles rather than as three pictures.
+ *
+ * The sheet gives the diagram: three boxes, and arrows labelled melt, freeze,
+ * evaporate, condense. What a diagram cannot show is the thing the diagram is
+ * *about* — that the state is a consequence of how much the particles are
+ * moving. So this is one box and one control: put energy in, watch what
+ * happens, and the state label follows rather than leads.
+ *
+ * Two things it is careful about, both of which a careless version gets
+ * wrong and teaches wrongly:
+ *
+ *   - **A liquid pools.** Particles repel each other at short range and are
+ *     pulled down, so a liquid sits at the bottom with a free surface and
+ *     keeps its volume. The first attempt had no repulsion and no settling,
+ *     and the "liquid" was two clumps floating in the middle of the box —
+ *     which is a picture of nothing, and worse than the static diagram it
+ *     replaces.
+ *   - **The temperature stops while the state changes.** Energy going in
+ *     during melting breaks the particles out of the lattice instead of
+ *     making them faster, so the thermometer sits still at the melting point
+ *     and again at the boiling point. That plateau is the single thing
+ *     students get wrong about this topic, and a linear thermometer would
+ *     teach the error the animation exists to prevent.
+ *
+ * It respects `prefers-reduced-motion` by holding still until asked, because
+ * forty particles jittering behind text is the kind of thing that makes a
+ * page unusable for some readers.
+ */
+interface Props {
+  /** Where the melting and boiling plateaus sit, as a fraction of the slider. */
+  melt?: number;
+  boil?: number;
+}
+const { melt = 0.30, boil = 0.66 } = Astro.props;
+---
+<figure class="states" data-melt={melt} data-boil={boil}>
+  <figcaption class="statehead">
+    <span class="statename" data-state>Solid</span>
+    <span class="statetemp" data-temp>&minus;20&nbsp;°C</span>
+  </figcaption>
+
+  <canvas data-canvas width="640" height="300" role="img"
+          aria-label="Particles in a container. As energy is added they vibrate
+                      faster, then break out of their fixed positions and slide
+                      past each other, then separate and fill the container."></canvas>
+
+  <p class="statesays" data-says></p>
+
+  <label class="statelabel" for="energy">
+    Energy in <span data-pct class="statepct"></span>
+  </label>
+  <input type="range" id="energy" data-energy min="0" max="100" value="6" step="0.5" />
+
+  <div class="staterow">
+    <button type="button" class="exbtn" data-go="melt">Melt it</button>
+    <button type="button" class="exbtn quiet" data-go="boil">Boil it</button>
+    <button type="button" class="exbtn quiet" data-go="reset">Back to ice</button>
+  </div>
+</figure>

@@ -329,7 +329,52 @@ const frenchExercises = defineCollection({
   ]),
 });
 
+/**
+ * Year 7 science: recall sheets set as homework, with a date each is assessed.
+ *
+ * Its own collection rather than a reuse of `frenchPacks`, which carries
+ * accents, speech and a speaking/reading/writing part that mean nothing here.
+ * The shared parts are the components — the flashcards, the exercises, the
+ * countdown — not the shape of the data.
+ */
+const scienceTopics = defineCollection({
+  loader: glob({ pattern: "**/*.json", base: "./src/data/science/topics" }),
+  schema: z.object({
+    number: z.number().int().positive(),
+    slug: z.string(),
+    title: z.string(),
+    standfirst: z.string(),
+    summary: z.string(),
+    /** When it is assessed. Science has dates for the same reason French does. */
+    due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    assessed: z.string(),
+    minutes: z.number().int().min(5).max(40),
+    /** Prose read straight off the sheet. */
+    facts: z.array(z.string()).default([]),
+    /**
+     * The recall table. `q` and `a` are the sheet's, and `syllables` is the
+     * sheet's own spelling aid — he is marked on spelling *effervescence*,
+     * so it earns its place.
+     */
+    recall: z.array(z.object({
+      q: z.string(),
+      a: z.string(),
+      syllables: z.string().optional(),
+      /** An answer that is a symbol, not a word: drilled by card, not typed. */
+      symbol: z.boolean().default(false),
+    })).min(1),
+    /**
+     * Set where the questions are this repository's reading of a diagram
+     * rather than the sheet's own words. Shown on the page: a revision page
+     * that quietly passes off a guess as the teacher's wording is worse than
+     * no page.
+     */
+    derived: z.string().optional(),
+  }),
+});
+
 export const collections = {
   units, sessions, decks, reference,
   frenchPacks, frenchTests, frenchExercises,
+  scienceTopics,
 };

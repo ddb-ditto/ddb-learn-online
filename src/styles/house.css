@@ -1483,3 +1483,88 @@ details.note.aside > p:last-child { margin-bottom: 0; }
   font-family: var(--sans); font-size: 0.85rem; color: var(--ink-soft);
   max-width: 42rem; margin: 0 0 1rem;
 }
+
+/* ======================================================================
+   Year 7 science
+   -------------------------------------------------------------------------
+   The particle model and the recall drill. It borrows the exercise controls
+   — .exbtn, .exinput, .right, .wrong — rather than growing its own, the same
+   way the run page does, so a drill looks like a drill wherever it is.
+   ====================================================================== */
+
+.states {
+  margin: 1.1rem 0 1.6rem; padding: 1.1rem 1.2rem 1.2rem;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 5px;
+  max-width: 42rem;
+}
+.states .statehead {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 0 0 0.6rem;
+}
+.states .statename {
+  font-family: var(--sans); font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.11em; text-transform: uppercase;
+}
+.states .statetemp {
+  font-family: var(--sans); font-size: 1.05rem; color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+/* A beaker rather than a tray. In a box the full width of the text column
+   the particles never pile deep enough to read as a liquid — they spread two
+   deep across the floor, which is right for a wide tray and wrong for the
+   picture this is standing next to. */
+.states canvas {
+  display: block; width: 100%; max-width: 26rem; margin: 0 auto;
+  height: 240px; border-radius: 4px; background: transparent;
+}
+.states .statesays {
+  font-size: 0.93rem; line-height: 1.55; color: var(--ink-soft);
+  /* Four lines on a phone, so the box does not jump as the text changes. */
+  min-height: 5.8em; margin: 0.7rem 0 0;
+}
+.states .statelabel {
+  display: block; font-family: var(--sans); font-size: 0.8rem; font-weight: 600;
+  color: var(--ink-soft); margin: 0.6rem 0 0.35rem;
+}
+.states .statepct { color: var(--ink-faint); font-weight: 400; }
+.states input[type="range"] { width: 100%; accent-color: var(--accent); }
+.states .staterow { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.states .exbtn {
+  font-family: var(--sans); font-size: 0.88rem;
+  padding: 0.5rem 0.95rem; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
+  line-height: 1.25;
+}
+.states .exbtn.quiet { background: var(--card); color: var(--accent); }
+
+/* Held still until asked, because forty particles moving behind text makes a
+   page unusable for some readers. The controls still work. */
+@media (prefers-reduced-motion: reduce) {
+  .states canvas { opacity: 0.97; }
+}
+
+.recall { list-style: none; padding: 0; margin: 0.6rem 0 1.6rem; max-width: 42rem; }
+.recall li {
+  padding: 0.9rem 0; border-bottom: 1px solid var(--rule);
+}
+.recall li:last-child { border-bottom: none; }
+.recall .rq { margin: 0 0 0.55rem; font-size: 1.02rem; }
+.recall .exinput {
+  font-family: var(--serif); font-size: 1rem;
+  padding: 0.4rem 0.55rem; border-radius: 3px; margin: 0 0.5rem 0 0;
+  border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
+  width: 100%; max-width: 18rem;
+}
+.recall .exinput:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.recall .exinput.right { border-color: #3f7d3f !important; }
+.recall .exinput.wrong { border-color: var(--accent) !important; background: var(--accent-soft); }
+.recall .exbtn {
+  font-family: var(--sans); font-size: 0.85rem; padding: 0.45rem 0.9rem;
+  border-radius: 4px; cursor: pointer; margin-top: 0.5rem;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
+}
+.recall .rsaid { margin: 0.6rem 0 0; font-size: 1rem; }
+.recall .rlead {
+  font-family: var(--sans); font-size: 0.78rem; color: var(--ink-faint);
+  margin-right: 0.3rem;
+}

@@ -219,7 +219,11 @@ and so a different shape: ten packs, two test pages, and no units or sessions.
   Say so rather than implying the checks mean more than they do.
 - **Dates belong here and only here.** `src/pages/french` and
   `Countdown.astro` are exempt from the no-calendar-years rule; everything else
-  in `src/` still is. Keep the dates in the test data, not in a template.
+  in `src/` still is. Keep the dates in the test data, not in a template. The
+  science section is **not** exempt and does not need to be: its dates live in
+  `src/data/science/`, which `check_text.py` does not scan, and the pages read
+  them from there. That is the better pattern and the French pages could move
+  to it.
 - **No progress is stored.** Exercises mark in memory and forget: there is no
   account and no score that outlives the tab. Four things are kept in
   `localStorage`, each a setting rather than a judgement, each a deliberate
@@ -596,6 +600,98 @@ and so a different shape: ten packs, two test pages, and no units or sessions.
   `gapfill`, `truefalse`, the quiz — shows its answer **because he got it
   wrong**, so green there would put the "you were right" colour on a failed
   attempt beside a red input in the same exercise. Those stay neutral.
+
+## The Year 7 science section
+
+A third section, and a third shape again: school homework sheets with a date
+each is assessed, at `/science/year-7/`. `src/data/science/` holds it.
+
+- **Its own collection, not a reuse of `frenchPacks`.** That schema carries
+  accents, speech and a speaking/reading/writing part, none of which mean
+  anything here. What is shared is the *components* — `Flashcards`,
+  `Countdown`, `CardGrid`, the `.exbtn`/`.exinput` controls, `marking.ts` —
+  not the shape of the data. Marking goes through `marking.ts` so science is
+  marked the way French is: strict on spelling, which is the point when the
+  words are *effervescence* and *irreversible*.
+
+- **It invents no science, for the reason the French packs invent no French.**
+  The source is his class's sheets and nothing outside this repository can
+  confirm them. Questions and answers are the sheet's, verbatim.
+
+  Where that is not true it says so **on the page**. The physical-changes
+  sheet was photographed cut off below the diagram, so its recall table is
+  not here; the questions on that page are this repository's reading of the
+  diagram — solid to liquid is melting — and the page carries a note saying
+  exactly that. A revision page that quietly passes off a guess as the
+  teacher's wording is worse than no page, because he would learn the guess.
+
+- **Nothing identifying goes in.** The sheets carry a teacher's name, a class
+  code and a school crest. None of those are in the repository and none
+  should be: it is public, and they identify a real child's real school as
+  surely as his name would. Same rule as `names.json`, and it covers the
+  photographs themselves — the sheets are read and typed in, never committed.
+
+- **An answer that is a symbol is drilled by card, not typed.** One recall
+  answer is the reaction arrow. Asking a twelve-year-old to type `→` is
+  asking about his keyboard, so `symbol: true` keeps it on the flashcards and
+  out of the typing drill, and the drill has nine of the ten.
+
+- **One of the sheet's own cells disagrees with itself.** Question 7 asks what
+  a solid product from clear liquid reactants is called; the answer column
+  says *Precipitate* and the syllable column beside it spells out
+  *pre-cip-i-ta-tion*, which is a different word — the process, not the
+  solid. The answer column is what he is marked against, so that is what the
+  page teaches, and the syllables for that one are simply omitted rather than
+  altered or invented. It was raised rather than silently fixed: a
+  disagreement in the source is the teacher's to settle.
+
+### The particle model
+
+`StatesOfMatter.astro` and `states.ts`. The sheet gives three boxes and four
+arrows; what a diagram cannot show is the thing it is *about*, which is that
+the state is a consequence of how much the particles are moving. So it is one
+box and one control, and the state label follows rather than leads.
+
+- **The thermometer stops while the state changes, and that is the whole
+  point.** Energy going in during melting breaks the lattice instead of
+  adding speed, so the reading sits at 0 °C across the melt and 100 °C across
+  the boil. The first version mapped energy to temperature linearly and
+  climbed straight through both — which teaches the single thing students get
+  wrong about this topic. A pretty animation that is wrong about the physics
+  is worse than the static diagram it replaces.
+
+- **The liquid took three goes, and each wrong one looked fine in motion.**
+  First attempt: no repulsion and no weight, so the "liquid" was two clumps
+  floating in mid-air. Second: weight added, but the random heat kick was
+  bigger than the weight, so it filled the box top to bottom and was
+  indistinguishable from the gas — the one distinction the picture exists to
+  make. Third: a small kick, real weight and the damping of something
+  viscous, and it pools with a free surface.
+
+  None of that was visible by reading the code. It was found by scanning the
+  canvas pixels and asking where the particles actually are: a solid in the
+  bottom half in rows, a liquid pooled lower and flatter, a gas everywhere.
+
+- **The probe was wrong before the physics was.** The first scan reported that
+  even the *solid* filled the container, which cannot be true. It was counting
+  the container's own outline, which paints pixels at the top and bottom edge
+  whatever the particles do. Inset past the border, and require several lit
+  pixels in a row so the two vertical sides do not register either. A
+  measurement that disagrees with something you can see is the measurement's
+  fault until proved otherwise.
+
+- **Thirty big particles, not forty-four small ones.** The count and the size
+  are one decision. Forty-four at r=8 filled five per cent of a text-width
+  box, so the liquid was a puddle two deep across the floor — right for a
+  wide tray, useless beside the solid it came from. Thirty at r≈18 in a
+  26rem box fill about a third, so melting reads as the same stuff in a
+  different arrangement. The canvas is capped narrow for the same reason: a
+  beaker, not a tray.
+
+- **The label says *Melting* and *Boiling* on the plateaus.** Rounding to
+  whichever state is winning would have read SOLID at the moment the prose
+  underneath said melting. Those four words — melt, freeze, evaporate,
+  condense — are what the sheet assesses, so the picture uses them.
 
 ## House rules for content
 

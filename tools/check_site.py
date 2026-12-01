@@ -214,14 +214,21 @@ with sync_playwright() as pw:
                              f"{nat[0]}x{nat[1]} — the page will jump as it loads")
 
         # --- the front door ----------------------------------------------------
-        # Two choices and nothing else. Both have to be here and both have to go
-        # somewhere: a door that 404s is worse than no door.
+        # Three choices and nothing else: Italian, Year 7 French, Year 7 Science.
+        # Every one has to be here and every one has to go somewhere — a door
+        # that 404s is worse than no door.
+        #
+        # An exact count rather than "at least one", so a door that disappears
+        # is a failure and not a quiet absence. It is a number to update when a
+        # subject is added, which is the cost of catching one that vanishes.
+        WANT_DOORS = 3
         page.goto(f"{ROOT}/")
 
         doors = page.locator(".doors .door")
         notes.append(f"doors: {doors.count()} — {doors.all_inner_texts()!r}"[:120])
-        if doors.count() != 2:
-            fails.append(f"the front page offers {doors.count()} doors, expected 2")
+        if doors.count() != WANT_DOORS:
+            fails.append(f"the front page offers {doors.count()} doors, "
+                         f"expected {WANT_DOORS}")
         for n in range(doors.count()):
             href = doors.nth(n).get_attribute("href")
             got = page.request.get(f"http://127.0.0.1:{httpd.server_address[1]}{href}")

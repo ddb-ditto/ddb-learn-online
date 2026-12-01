@@ -24,6 +24,15 @@
  *     students get wrong about this topic, and a linear thermometer would
  *     teach the error the animation exists to prevent.
  *
+ *   - **A change of state has two names, and which one is true depends on
+ *     which way you are going.** The same plateau is melting on the way up
+ *     and freezing on the way down; the upper one is boiling and
+ *     condensing. The first version named them for heating only, so walking
+ *     back down the scale showed BOILING while the particles were pulling
+ *     together into a liquid — the page's one outright false statement, and
+ *     it hid in plain sight because the heating direction, which is the one
+ *     anybody tries first, was right. The sheet assesses all four words.
+ *
  * It respects `prefers-reduced-motion` by holding still until asked, because
  * forty particles jittering behind text is the kind of thing that makes a
  * page unusable for some readers.
@@ -53,9 +62,28 @@ const { melt = 0.30, boil = 0.66 } = Astro.props;
   </label>
   <input type="range" id="energy" data-energy min="0" max="100" value="6" step="0.5" />
 
-  <div class="staterow">
-    <button type="button" class="exbtn" data-go="melt">Melt it</button>
-    <button type="button" class="exbtn quiet" data-go="boil">Boil it</button>
-    <button type="button" class="exbtn quiet" data-go="reset">Back to ice</button>
+  {/*
+    Five stops, not three jumps, and they sit in order so the row reads as
+    the sequence the sheet draws: the two plateaus are *between* the states,
+    not alongside them.
+
+    Five rather than six. Boiling and evaporating are not two stages: the
+    sheet labels the liquid-to-gas arrow *Evaporate* and the temperature it
+    happens at the *boiling point*, which is one event under two words. Two
+    adjacent stops reading "Boiling" then "Evaporating" would invent a stage
+    that is not on the sheet and not in the simulation, and he would learn
+    the invention.
+
+    Named for heating, because that is the journey the figure is titled for
+    and a button that renames itself is hard to aim at. The *labels* follow
+    the direction of travel instead, which is what puts freezing and
+    condensing on screen — see `states.ts`.
+  */}
+  <div class="staterow" role="group" aria-label="Go to a stage">
+    <button type="button" class="statestop" data-stop="solid">Solid</button>
+    <button type="button" class="statestop" data-stop="melt">Melting</button>
+    <button type="button" class="statestop" data-stop="liquid">Liquid</button>
+    <button type="button" class="statestop" data-stop="boil">Boiling</button>
+    <button type="button" class="statestop" data-stop="gas">Gas</button>
   </div>
 </figure>

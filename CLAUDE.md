@@ -713,10 +713,73 @@ box and one control, and the state label follows rather than leads.
   different arrangement. The canvas is capped narrow for the same reason: a
   beaker, not a tray.
 
-- **The label says *Melting* and *Boiling* on the plateaus.** Rounding to
-  whichever state is winning would have read SOLID at the moment the prose
-  underneath said melting. Those four words — melt, freeze, evaporate,
-  condense — are what the sheet assesses, so the picture uses them.
+- **The label names the change, and which change depends on which way you
+  are going.** Rounding to whichever state is winning would have read SOLID
+  at the moment the prose underneath said melting, so the plateaus are named
+  for the change. But naming them for *heating* alone is only half right:
+  the same plateau is melting on the way up and freezing on the way down,
+  and the upper one is boiling and condensing. Drag back from gas and the
+  page read BOILING while the particles were pulling together into a liquid
+  — the one outright false thing on it, and it survived because the heating
+  direction, the one anybody tries first, was right. All four of the words
+  the sheet assesses now appear. `cooling` latches on a move rather than
+  being read per frame, because standing still is a change of exactly zero
+  and the label must not flip back when the slider comes to rest.
+
+- **Five stops, not three jumps — and not six.** The row under the slider is
+  Solid · Melting · Liquid · Boiling · Gas, in order, so it reads as the
+  sequence the sheet draws and the plateaus sit *between* the states rather
+  than beside them. The one marking where you are is filled, not merely
+  outlined: in a row of five, a difference of border weight is not a
+  difference anybody notices.
+
+  Six was the proposal — adding *evaporating* beside *boiling* — and it is
+  one stage too many. The sheet labels the liquid-to-gas arrow *Evaporate*
+  and the temperature it happens at the *boiling point*: one event under two
+  words, not two stages. Two adjacent stops would have invented a stage that
+  is on neither the sheet nor the simulation, and the rule above about
+  inventing no science covers inventing structure as much as inventing
+  facts.
+
+- **A change of state happens to one particle at a time.** Each particle has
+  a shuffled place in a queue and is wholly solid, wholly liquid or wholly
+  gas; the figure-wide blend only decides how far down the queue the change
+  has got. Without that, half way through boiling *every* particle was half
+  liquid and half gas — and because the weight term scales with how much
+  liquid is left, half a weight still beat half a kick and the whole box sat
+  in a pool. Measured on the canvas, the Boiling stop filled 0.39 of the
+  container with its top at 0.61, which are the liquid's numbers to two
+  decimal places, and it held them for twenty-four seconds. **Boiling looked
+  exactly like not boiling**, and the only reason it was ever noticed is
+  that the new stop made it somewhere you deliberately stop.
+
+  Queueing is also the better picture: particles leave the lattice one by
+  one and fly off the surface one by one, which is what a particle model is
+  for. At either end of a plateau it changes nothing, so the three states
+  the sheet names are untouched.
+
+- **Each particle is drawn in its own state's colour**, so a plateau is
+  visibly a mixture — a teal pool with gold particles rising out of it — and
+  not thirty identical balls with a different caption. The three hues are
+  the run page's `--k-*` tokens, which is a borrowing rather than a
+  separate palette; if the run's colours are ever re-cut, these move too.
+
+- **The model now has checks, which it went its whole life without.** Three
+  wrong liquids and one wrong boiling, every one found by scanning the
+  canvas by hand and none by reading the code, and then the probe thrown
+  away each time. `check_site.py` drives all five stops and asserts where
+  the particles actually are, that both plateaus are flat and at 0 °C and
+  100 °C, that each plateau draws two particle colours and each state one,
+  and that the four words appear in both directions. Each assertion was
+  proved against its own defect: the pre-queue physics, a linear
+  thermometer, heating-only naming, and a stop row that never updates.
+
+  **It takes the median of five frames, not one.** Particles bounce, so a
+  single frame catches the flying ones wherever they happen to be: boiling
+  measured 0.93 of the container on one run and 0.63 on the next, which left
+  three points of margin on the threshold and a check that would have failed
+  for no reason one morning. Five frames over a second and a half holds
+  0.75–0.82 against a liquid's steady 0.27.
 
 ## House rules for content
 

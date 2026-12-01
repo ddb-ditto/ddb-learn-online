@@ -18,6 +18,7 @@ import functools
 import http.server
 import os
 import pathlib
+import statistics
 import re
 import json
 import socketserver
@@ -2572,6 +2573,179 @@ with sync_playwright() as pw:
                 continue
             if "on-dark" in (head.first.get_attribute("class") or ""):
                 fails.append(f"the dark band is on {path}, which carries no mark")
+
+
+        # --- the particle model ------------------------------------------
+        #
+        # Nothing checked this until now, and it is the part of the site that
+        # has been wrong most often: three attempts at the liquid, each of
+        # which looked perfectly plausible in motion, and then a boiling
+        # plateau that was a liquid with a different label. Every one was
+        # found by scanning the canvas by hand and none by reading the code,
+        # so the scan lives here.
+        #
+        # The probe is inset past the container's own outline and wants
+        # several lit pixels in a row, or the two vertical sides count as a
+        # row and even the solid reads as filling the box. A measurement
+        # that disagrees with something you can see is the measurement's
+        # fault until proved otherwise.
+        PROBE = """() => {
+          const c = document.querySelector('.states canvas');
+          const g = c.getContext('2d');
+          const W = c.width, H = c.height, IN = 6, RUN = 4;
+          const d = g.getImageData(0, 0, W, H).data;
+          let lit = 0, top = -1, upper = 0, lower = 0;
+          const hues = new Set();
+          for (let y = IN; y < H - IN; y++) {
+            let run = 0, ok = false, row = 0;
+            for (let x = IN; x < W - IN; x++) {
+              const i = (y * W + x) * 4;
+              if (d[i + 3] > 40) {
+                row++;
+                hues.add(`${d[i]},${d[i+1]},${d[i+2]}`);
+                if (++run >= RUN) ok = true;
+              } else run = 0;
+            }
+            if (ok) { lit++; if (top < 0) top = y; }
+            if (y - IN < (H - 2 * IN) / 2) upper += row; else lower += row;
+          }
+          // Antialiased rims give every ball a halo of in-between colours,
+          // so count only the ones with real area behind them.
+          const solid = [...hues].filter(h => {
+            let n = 0;
+            for (let i = 0; i < d.length; i += 4)
+              if (d[i + 3] > 250 && `${d[i]},${d[i+1]},${d[i+2]}` === h) n++;
+            return n > 200;
+          });
+          return {fill: lit / (H - 2 * IN), top: (top - IN) / (H - 2 * IN),
+                  upper: upper / Math.max(1, upper + lower),
+                  colours: solid.length};
+        }"""
+
+        page.goto(f"{ROOT}/science/year-7/states-of-matter/")
+        page.wait_for_timeout(500)
+        stops = page.locator(".states .statestop")
+        labels = stops.all_inner_texts()
+        if labels != ["Solid", "Melting", "Liquid", "Boiling", "Gas"]:
+            fails.append(f"the stops read {labels!r} — they are the sequence "
+                         f"the sheet draws and the order is the point")
+        at = {}
+        for want in ("Solid", "Melting", "Liquid", "Boiling", "Gas"):
+            b_ = page.locator(f".states .statestop:text-is('{want}')")
+            if not b_.count():
+                fails.append(f"no {want} stop to drive")
+                continue
+            b_.click()
+            # The ease is 1.8s and the particles then have to settle into the
+            # new state, which the gas is slowest at.
+            page.wait_for_timeout(5500)
+            here = [s for s in page.locator(".states .statestop.here").all_inner_texts()]
+            if here != [want]:
+                fails.append(f"after going to {want} the row marks {here!r} — "
+                             f"exactly one stop says where you are")
+            # The median of several frames, not one. Particles bounce, so a
+            # single frame catches the flying ones wherever they happen to
+            # be: boiling measured 0.93 of the container on one run and 0.63
+            # on the next, which left a threshold with three points of
+            # margin and a check that would have failed for no reason one
+            # morning. Five frames over a second and a half is steady.
+            shots = []
+            for _ in range(5):
+                shots.append(page.evaluate(PROBE))
+                page.wait_for_timeout(300)
+            at[want] = {
+                "name": page.locator(".states [data-state]").inner_text().strip(),
+                "temp": page.locator(".states [data-temp]").inner_text().strip(),
+                **{k: statistics.median(sh[k] for sh in shots) for k in shots[0]},
+            }
+            r = at[want]
+            notes.append(f"states {want}: {r['name']} {r['temp']} "
+                         f"fill {r['fill']:.2f} top {r['top']:.2f} "
+                         f"upper {r['upper']:.2f} {r['colours']} colour(s)")
+
+        if len(at) == 5:
+            # Where the particles are. A solid sits in the bottom half in
+            # rows, a liquid pools lower and flatter, a gas is everywhere.
+            if at["Solid"]["top"] < 0.25 or at["Solid"]["fill"] > 0.7:
+                fails.append("the solid is not sitting in the bottom of the container")
+            if at["Liquid"]["top"] <= at["Solid"]["top"]:
+                fails.append("the liquid does not pool below the solid it came from")
+            if at["Liquid"]["upper"] > 0.05:
+                fails.append(f"the liquid has {at['Liquid']['upper']:.0%} of itself in "
+                             f"the top half — that is a gas")
+            if at["Gas"]["fill"] < 0.9 or at["Gas"]["upper"] < 0.15:
+                fails.append("the gas does not fill the container")
+
+            # Boiling is the one that shipped wrong. At the plateau half of
+            # it has flown and half has not, so it must look like neither
+            # state: measured, a liquid fills 0.39 of the box and boiling
+            # fills 0.80 to 1.00. The bug had boiling at 0.39/0.61 — the
+            # liquid's numbers to two decimal places, held for 24 seconds.
+            if at["Boiling"]["fill"] - at["Liquid"]["fill"] < 0.25:
+                fails.append(
+                    f"boiling fills {at['Boiling']['fill']:.2f} of the container "
+                    f"and the liquid fills {at['Liquid']['fill']:.2f} — boiling "
+                    f"looks exactly like not boiling")
+
+            # And both plateaus carry two colours, because half of each has
+            # changed and half has not. This is exact rather than statistical
+            # — it depends on the queue, not on where anything drifted — so
+            # it is the assertion that says a plateau is a mixture.
+            for stage, want_n in (("Solid", 1), ("Melting", 2), ("Liquid", 1),
+                                  ("Boiling", 2), ("Gas", 1)):
+                if at[stage]["colours"] != want_n:
+                    fails.append(f"{stage} draws {at[stage]['colours']} particle "
+                                 f"colour(s), expected {want_n}: a plateau is "
+                                 f"part one state and part the other, and a "
+                                 f"state is not")
+
+        # The thermometer stops while the state changes. A linear one climbs
+        # straight through and teaches the single thing students get wrong.
+        def temp_at(pct: float) -> float:
+            page.evaluate("""(v) => {
+                const s = document.querySelector('[data-energy]');
+                s.value = String(v);
+                s.dispatchEvent(new Event('input', {bubbles: true}));
+            }""", pct)
+            page.wait_for_timeout(120)
+            txt = page.locator(".states [data-temp]").inner_text()
+            return float(re.findall(r"-?\d+", txt.replace("\u2212", "-"))[0])
+
+        melt_band = [temp_at(v) for v in (31, 33, 35, 37)]
+        boil_band = [temp_at(v) for v in (67, 69, 71, 73)]
+        notes.append(f"plateaus: melting {melt_band} °C, boiling {boil_band} °C")
+        if len(set(melt_band)) != 1 or melt_band[0] != 0:
+            fails.append(f"the thermometer reads {melt_band} across melting — it "
+                         f"has to stop, and at the melting point")
+        if len(set(boil_band)) != 1 or boil_band[0] != 100:
+            fails.append(f"the thermometer reads {boil_band} across boiling — it "
+                         f"has to stop, and at the boiling point")
+
+        # All four of the words the sheet assesses, which needs both
+        # directions: the same plateau is melting going up and freezing
+        # coming down. Naming them for heating alone made the page say
+        # BOILING while the particles were pulling together into a liquid.
+        def label_at(frm: float, to: float) -> str:
+            temp_at(frm)
+            temp_at(to)
+            return page.locator(".states [data-state]").inner_text().strip()
+
+        words = {
+            "heating, lower plateau": (label_at(20, 33), "Melting"),
+            "heating, upper plateau": (label_at(55, 69), "Boiling"),
+            "cooling, upper plateau": (label_at(85, 69), "Condensing"),
+            "cooling, lower plateau": (label_at(50, 33), "Freezing"),
+        }
+        notes.append("plateau words: "
+                     + ", ".join(f"{k} -> {v[0]}" for k, v in words.items()))
+        for where, (got_w, want_w) in words.items():
+            # The label is uppercased by the stylesheet, so compare the words
+            # and not their casing.
+            if got_w.casefold() != want_w.casefold():
+                fails.append(f"{where} says {got_w!r}, expected {want_w!r} — the "
+                             f"sheet assesses melt, freeze, evaporate and "
+                             f"condense, and which one is true depends on which "
+                             f"way you are going")
 
     except Exception as crash:
         # The deepest frame is inside Playwright and says nothing useful. The

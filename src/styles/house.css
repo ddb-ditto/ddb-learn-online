@@ -1528,14 +1528,29 @@ details.note.aside > p:last-child { margin-bottom: 0; }
 }
 .states .statepct { color: var(--ink-faint); font-weight: 400; }
 .states input[type="range"] { width: 100%; accent-color: var(--accent); }
-.states .staterow { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
-.states .exbtn {
-  font-family: var(--sans); font-size: 0.88rem;
-  padding: 0.5rem 0.95rem; border-radius: 4px; cursor: pointer;
-  border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
-  line-height: 1.25;
+/* The stops read as a sequence, so they stay on one line and in order: a row
+   that wrapped would put "Gas" under "Solid" and break the one thing the row
+   is for. At phone width they shrink instead, which five short words take. */
+.states .staterow {
+  display: flex; gap: 0.3rem; margin-top: 0.9rem;
 }
-.states .exbtn.quiet { background: var(--card); color: var(--accent); }
+.states .statestop {
+  flex: 1 1 0; min-width: 0;
+  font-family: var(--sans); font-size: 0.82rem; line-height: 1.25;
+  padding: 0.5rem 0.3rem; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--rule); background: var(--card); color: var(--accent);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* Where you are now. Filled rather than merely outlined, because an outline
+   that differs only in weight is not a difference anybody notices in a row
+   of five. */
+.states .statestop.here {
+  background: var(--accent); border-color: var(--accent); color: var(--on-accent);
+  font-weight: 600;
+}
+@media (max-width: 26rem) {
+  .states .statestop { font-size: 0.74rem; padding: 0.45rem 0.15rem; }
+}
 
 /* Held still until asked, because forty particles moving behind text makes a
    page unusable for some readers. The controls still work. */

@@ -9,7 +9,11 @@
  * state is happening.
  */
 
-interface P { hx: number; hy: number; x: number; y: number; vx: number; vy: number; ph: number; }
+interface P {
+  hx: number; hy: number; x: number; y: number; vx: number; vy: number; ph: number;
+  /** Where this one is in the queue to change state. See `rank` below. */
+  rank: number;
+}
 
 /**
  * Ten across, three down — the shape of the lattice on the sheet, and few
@@ -66,6 +70,19 @@ export function start(fig: HTMLElement): void {
   const saysEl = fig.querySelector<HTMLElement>("[data-says]");
   const pctEl = fig.querySelector<HTMLElement>("[data-pct]");
 
+  /**
+   * Which way the energy is moving, which is what decides whether the
+   * plateau is melting or freezing.
+   *
+   * It latches rather than being read per frame: standing still on a
+   * plateau gives a change of exactly zero, and a label that flipped to the
+   * heating word every time the slider came to rest would undo the point.
+   * So it only changes on a move big enough to be a move — a thousandth of
+   * the scale, which is a fifth of the slider's own step.
+   */
+  let cooling = false;
+  let wasE = Number(slider.value) / 100;
+
   let W = 0, H = 0, dpr = 1;
   const fit = (): void => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -78,9 +95,36 @@ export function start(fig: HTMLElement): void {
     lattice();
   };
 
+  /**
+   * A change of state happens to one particle at a time, not weakly to all
+   * of them at once, so each gets a place in the queue.
+   *
+   * Without this the plateaus are the bug they were built to show. Half way
+   * through boiling, every particle was half liquid and half gas — and
+   * because the weight term scales with how much liquid is left, a half
+   * weight still beat a half kick and the whole box sat in a pool. Measured
+   * on the canvas: the Boiling stop filled 39% of the container with its top
+   * at 0.61, which are the *liquid's* numbers to two decimal places, and it
+   * stayed there for twenty-four seconds. Boiling looked exactly like not
+   * boiling.
+   *
+   * Queueing them fixes it and is the better picture anyway: particles break
+   * out of the lattice one by one, and fly off the surface one by one, which
+   * is what the particle model is for. Shuffled, so it is not the same
+   * corner of the lattice every time.
+   *
+   * At either end of a plateau this changes nothing — all solid, all liquid
+   * and all gas are what they were, so the three states the sheet names are
+   * untouched.
+   */
   const ps: P[] = [];
   for (let i = 0; i < N; i++) {
-    ps.push({ hx: 0, hy: 0, x: -1, y: -1, vx: 0, vy: 0, ph: Math.random() * Math.PI * 2 });
+    ps.push({ hx: 0, hy: 0, x: -1, y: -1, vx: 0, vy: 0,
+              ph: Math.random() * Math.PI * 2, rank: (i + 0.5) / N });
+  }
+  for (let i = N - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const a = ps[i]!.rank; ps[i]!.rank = ps[j]!.rank; ps[j]!.rank = a;
   }
   /** The solid's home positions: a regular lattice sitting on the floor. */
   function lattice(): void {
@@ -105,20 +149,30 @@ export function start(fig: HTMLElement): void {
   function step(): void {
     if (!W) fit();
     const e = Number(slider!.value) / 100;
+    if (Math.abs(e - wasE) > 0.001) { cooling = e < wasE; wasE = e; }
     const { solid, liquid, gas } = mix(e, melt, boil);
-    const free = liquid + gas;                      // how much it may wander
+    /** How hard the separation pass pushes: a figure-wide blend, not a
+        particle's own, because it is about the pair and not about either. */
+    const loose = liquid + gas;
     t += 1 / 60;
 
     // --- move -------------------------------------------------------------
     const jitter = 0.8 + e * 5;
     for (const q of ps) {
-      if (solid > 0.001) {
+      // This particle's own state, from the queue: on the melting plateau
+      // the ones at the front of it have already left the lattice, and on
+      // the boiling plateau the ones at the front have already flown.
+      const solidQ = solid > q.rank ? 1 : 0;
+      const gasQ = gas > q.rank ? 1 : 0;
+      const liquid = 1 - solidQ - gasQ;
+      const free = liquid + gasQ;                   // how much it may wander
+      if (solidQ > 0.001) {
         // Held in place, vibrating harder as it warms. The lattice is the
         // shape, which is why a solid has one.
         const tx = q.hx + Math.sin(t * 9 + q.ph) * jitter;
         const ty = q.hy + Math.cos(t * 11 + q.ph * 1.7) * jitter;
-        q.x += (tx - q.x) * (0.3 * solid);
-        q.y += (ty - q.y) * (0.3 * solid);
+        q.x += (tx - q.x) * 0.3;
+        q.y += (ty - q.y) * 0.3;
       }
       if (free > 0.001) {
         // A liquid jiggles; a gas flies. Measured rather than guessed: the
@@ -128,11 +182,11 @@ export function start(fig: HTMLElement): void {
         // make. The liquid now gets a small kick, real weight and the
         // damping of something viscous; the gas gets a large kick, no weight
         // and almost none.
-        const kick = 0.18 * liquid + (0.55 + e) * gas;
+        const kick = 0.18 * liquid + (0.55 + e) * gasQ;
         q.vx += (Math.random() - 0.5) * kick;
         q.vy += (Math.random() - 0.5) * kick;
         q.vy += 0.42 * liquid;                     // weight, a liquid only
-        const damp = 0.84 + 0.15 * gas;
+        const damp = 0.84 + 0.15 * gasQ;
         q.vx *= damp; q.vy *= damp;
         q.x += q.vx * free; q.y += q.vy * free;
       }
@@ -150,7 +204,7 @@ export function start(fig: HTMLElement): void {
           let d = Math.hypot(dx, dy);
           if (d === 0) { dx = 0.1; dy = 0.1; d = 0.14; }
           if (d < MIN) {
-            const push = ((MIN - d) / 2) * (0.6 + 0.4 * free);
+            const push = ((MIN - d) / 2) * (0.6 + 0.4 * loose);
             dx /= d; dy /= d;
             a.x -= dx * push; a.y -= dy * push;
             b.x += dx * push; b.y += dy * push;
@@ -167,21 +221,37 @@ export function start(fig: HTMLElement): void {
     }
 
     // --- draw -------------------------------------------------------------
-    // On a plateau the thing on screen is the *change*, not either state —
-    // and melting and boiling are two of the four words the sheet actually
-    // assesses, so the label says them rather than rounding to whichever
-    // state happens to be winning.
+    // On a plateau the thing on screen is the *change*, not either state, so
+    // the label says the change rather than rounding to whichever state
+    // happens to be winning.
+    //
+    // Which change depends on which way you are going. The lower plateau is
+    // melting while energy goes in and freezing while it comes out; the
+    // upper one is boiling and condensing. Naming them for heating alone was
+    // the page's one false statement: drag back down from gas and it read
+    // BOILING while the particles were pulling together into a liquid. It
+    // survived because the heating direction, the one anybody tries first,
+    // was right. All four words are what the sheet assesses.
     const onPlateauNow = (e > melt && e <= melt + PLATEAU)
                       || (e > boil && e <= boil + PLATEAU);
+    const lower = e <= melt + PLATEAU;
     const name = onPlateauNow
-      ? (e <= melt + PLATEAU ? "Melting" : "Boiling")
+      ? (cooling ? (lower ? "Freezing" : "Condensing")
+                 : (lower ? "Melting" : "Boiling"))
       : gas > 0.5 ? "Gas" : solid > 0.5 ? "Solid" : "Liquid";
-    const colour = token(gas > 0.5 ? "--k-hear" : solid > 0.5 ? "--k-mean" : "--k-order")
-                   || "#1f5fa8";
-    void onPlateauNow;
+    const SOLID_C = token("--k-mean") || "#7a3f9c";
+    const LIQUID_C = token("--k-order") || "#1f5fa8";
+    const GAS_C = token("--k-hear") || "#96630a";
+    /** The headline colour, for the state name beside it. */
+    const colour = gas > 0.5 ? GAS_C : solid > 0.5 ? SOLID_C : LIQUID_C;
     ctx!.clearRect(0, 0, W, H);
-    ctx!.fillStyle = colour;
+    // Coloured one at a time, by the particle's own state rather than the
+    // figure's. On a plateau that is the whole picture: half the pool is
+    // still a liquid and the ones that have flown off are a gas, and a
+    // single colour for all of them says they are all the same thing, which
+    // is what a plateau is not.
     for (const q of ps) {
+      ctx!.fillStyle = gas > q.rank ? GAS_C : solid > q.rank ? SOLID_C : LIQUID_C;
       ctx!.beginPath();
       ctx!.arc(q.x, q.y, R, 0, Math.PI * 2);
       ctx!.fill();
@@ -198,13 +268,21 @@ export function start(fig: HTMLElement): void {
     if (pctEl) pctEl.textContent = `${Math.round(e * 100)}%`;
     if (saysEl) {
       saysEl.textContent = onPlateau
-        ? (e <= melt + PLATEAU
-          ? "Melting. The thermometer has stopped — all the energy going in is "
-            + "breaking the particles out of their fixed positions, not making "
-            + "them hotter. The temperature here is the melting point."
-          : "Boiling. The thermometer has stopped again: the energy is pulling "
-            + "the particles apart from each other. This temperature is the "
-            + "boiling point.")
+        ? (lower
+          ? (cooling
+            ? "Freezing. The thermometer has stopped — the particles are giving "
+              + "up energy and settling back into fixed positions, not getting "
+              + "colder. This is the same temperature as melting: the melting point."
+            : "Melting. The thermometer has stopped — all the energy going in is "
+              + "breaking the particles out of their fixed positions, not making "
+              + "them hotter. The temperature here is the melting point.")
+          : (cooling
+            ? "Condensing. The thermometer has stopped again: the particles are "
+              + "slowing enough to pull back together into a liquid. This is the "
+              + "same temperature as boiling: the boiling point."
+            : "Boiling. The thermometer has stopped again: the energy is pulling "
+              + "the particles apart from each other. This temperature is the "
+              + "boiling point."))
         : name === "Solid"
           ? "A solid. The particles are in fixed positions and can only vibrate, "
             + "so it keeps its own shape."
@@ -225,15 +303,65 @@ export function start(fig: HTMLElement): void {
       const k = Math.min(1, (now - t0) / 1800);
       const s = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       slider.value = String(from + (to - from) * s);
+      // `input` does not fire when script sets .value, so the row would
+      // stay on the stop you left until the next time you touched the
+      // slider by hand.
+      markHere();
       if (k < 1) requestAnimationFrame(go);
     };
     requestAnimationFrame(go);
   };
-  fig.querySelector("[data-go='melt']")?.addEventListener("click",
-    () => ease((melt + PLATEAU / 2) * 100));
-  fig.querySelector("[data-go='boil']")?.addEventListener("click",
-    () => ease((boil + PLATEAU / 2) * 100));
-  fig.querySelector("[data-go='reset']")?.addEventListener("click", () => ease(6));
+  /**
+   * The five stops, in the order they happen, as fractions of the scale.
+   *
+   * The two states either side of a plateau are placed midway along their
+   * own stretch rather than at its end, so "Liquid" lands in the middle of
+   * being a liquid instead of a hair away from the next change.
+   */
+  const STOPS: Record<string, number> = {
+    solid: melt / 2,
+    melt: melt + PLATEAU / 2,
+    liquid: (melt + PLATEAU + boil) / 2,
+    boil: boil + PLATEAU / 2,
+    gas: (boil + PLATEAU + 1) / 2,
+  };
+
+  /**
+   * Which stop the slider is standing in, so the row says where you are as
+   * well as where you can go. It is the region rather than the nearest
+   * stop: halfway up the liquid stretch the answer is "liquid", not
+   * whichever of melting and boiling happens to be closer.
+   */
+  const regionOf = (x: number): string =>
+    x <= melt ? "solid"
+      : x <= melt + PLATEAU ? "melt"
+        : x <= boil ? "liquid"
+          : x <= boil + PLATEAU ? "boil" : "gas";
+
+  const stops = Array.from(
+    fig.querySelectorAll<HTMLButtonElement>("[data-stop]"));
+  for (const b of stops) {
+    const to = STOPS[b.dataset.stop ?? ""];
+    if (to === undefined) continue;
+    b.addEventListener("click", () => ease(to * 100));
+  }
+  /**
+   * Marked with an attribute rather than a class, because `.statestop.on`
+   * is the kind of selector that gets written in an Astro `<style>` block
+   * and then never matches anything these buttons have — they are in the
+   * markup here, but the rule for them lives in `house.css`, and keeping
+   * the state in one attribute keeps both ends readable.
+   */
+  const markHere = (): void => {
+    const here = regionOf(Number(slider.value) / 100);
+    for (const b of stops) {
+      const on = b.dataset.stop === here;
+      b.setAttribute("aria-current", on ? "true" : "false");
+      b.classList.toggle("here", on);
+    }
+  };
+  slider.addEventListener("input", markHere);
+  markHere();
 
   window.addEventListener("resize", fit);
   fit();

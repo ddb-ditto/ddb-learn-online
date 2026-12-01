@@ -2648,6 +2648,55 @@ with sync_playwright() as pw:
         if labels != ["Solid", "Melting", "Liquid", "Boiling", "Gas"]:
             fails.append(f"the stops read {labels!r} — they are the sequence "
                          f"the sheet draws and the order is the point")
+        # The row is a scale: each stop is as wide as its stage is long, so
+        # the two plateaus are the slivers they are. Measured wide, because
+        # `min-width: max-content` is a floor and on a phone it swallows most
+        # of the difference — which is the compromise, not the failure. The
+        # failure is the proportions going away entirely, which is what
+        # happens if `--share` stops being set or the stylesheet goes back to
+        # `flex: 1`.
+        was_vp = page.viewport_size
+        page.set_viewport_size({"width": 1280, "height": 900})
+        page.wait_for_timeout(200)
+        widths = page.evaluate("""() => Object.fromEntries(
+            [...document.querySelectorAll('.states .statestop')].map(
+                b => [b.textContent.trim(), b.getBoundingClientRect().width]))""")
+        notes.append("stop widths at 1280: "
+                     + ", ".join(f"{k} {v:.0f}px" for k, v in widths.items()))
+        for plateau, a_, b_ in (("Melting", "Solid", "Liquid"),
+                                ("Boiling", "Liquid", "Gas")):
+            if not all(k in widths for k in (plateau, a_, b_)):
+                fails.append(f"no {plateau} stop to measure")
+                continue
+            if widths[plateau] > min(widths[a_], widths[b_]) * 0.6:
+                fails.append(
+                    f"{plateau} is {widths[plateau]:.0f}px beside {a_} at "
+                    f"{widths[a_]:.0f}px and {b_} at {widths[b_]:.0f}px — the "
+                    f"row is meant to be the scale, and a plateau is eight per "
+                    f"cent of it against a state's twenty-six to thirty")
+
+        # And on a phone it still has to be readable: nothing clipped and
+        # nothing overlapping, which is what a proportional row does as soon
+        # as the floor is removed.
+        page.set_viewport_size({"width": 390, "height": 900})
+        page.wait_for_timeout(200)
+        narrow = page.evaluate("""() => [...document.querySelectorAll('.states .statestop')]
+            .map(b => ({t: b.textContent.trim(), x: b.getBoundingClientRect().x,
+                        w: b.getBoundingClientRect().width,
+                        clipped: b.scrollWidth > b.clientWidth + 1}))""")
+        notes.append("stops at 390: "
+                     + ", ".join(f"{r['t']} {r['w']:.0f}px" for r in narrow))
+        for r in narrow:
+            if r["clipped"]:
+                fails.append(f"the {r['t']} stop clips its own label at 390px")
+        for i in range(len(narrow) - 1):
+            if narrow[i]["x"] + narrow[i]["w"] > narrow[i + 1]["x"] + 1:
+                fails.append(f"the {narrow[i]['t']} and {narrow[i + 1]['t']} stops "
+                             f"overlap at 390px")
+        if was_vp:
+            page.set_viewport_size(was_vp)
+            page.wait_for_timeout(200)
+
         at = {}
         for want in ("Solid", "Melting", "Liquid", "Boiling", "Gas"):
             b_ = page.locator(f".states .statestop:text-is('{want}')")

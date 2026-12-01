@@ -1530,16 +1530,27 @@ details.note.aside > p:last-child { margin-bottom: 0; }
 .states input[type="range"] { width: 100%; accent-color: var(--accent); }
 /* The stops read as a sequence, so they stay on one line and in order: a row
    that wrapped would put "Gas" under "Solid" and break the one thing the row
-   is for. At phone width they shrink instead, which five short words take. */
+   is for.
+
+   Each is as wide as its stage is long — solid 30% of the scale, melting 8,
+   liquid 28, boiling 8, gas 26 — so the row is the scale and the two
+   plateaus are visibly the slivers they are. `--share` is set per button in
+   `states.ts`, from the same numbers the simulation uses.
+
+   `min-width: max-content` is the floor, and it is doing real work: eight
+   per cent of a phone's 358px is 29px and the word "Melting" does not fit
+   in it. Every stop keeps its label and only the slack is shared out, so
+   the proportions are true where there is room and merely leaning the right
+   way where there is not. */
 .states .staterow {
   display: flex; gap: 0.3rem; margin-top: 0.9rem;
 }
 .states .statestop {
-  flex: 1 1 0; min-width: 0;
+  flex: var(--share, 1) 1 0; min-width: max-content;
   font-family: var(--sans); font-size: 0.82rem; line-height: 1.25;
   padding: 0.5rem 0.3rem; border-radius: 4px; cursor: pointer;
   border: 1px solid var(--rule); background: var(--card); color: var(--accent);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* Where you are now. Filled rather than merely outlined, because an outline
    that differs only in weight is not a difference anybody notices in a row

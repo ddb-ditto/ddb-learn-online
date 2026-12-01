@@ -754,6 +754,30 @@ box and one control, and the state label follows rather than leads.
   outlined: in a row of five, a difference of border weight is not a
   difference anybody notices.
 
+- **The row is the scale: each stop is as wide as its stage is long.** Solid
+  30% of the energy axis, melting 8, liquid 28, boiling 8, gas 26 — two thin
+  slivers between three wide bands, which is the shape of the whole topic
+  before he reads a word. `--share` is set per button in `states.ts` from
+  the same `melt`, `boil` and `PLATEAU` the simulation uses, so the picture
+  cannot drift from the physics.
+
+  **Positioning them as points was tried first and shows nothing**, which is
+  worth knowing before trying it again. The stops are the midpoints of their
+  own stretches, so they land at 15, 34, 52, 70 and 87 per cent — 19, 18, 18
+  and 17 apart, which is the even spacing they already had. The information
+  is in the stretches, not the points.
+
+  `min-width: max-content` is the floor and it is load-bearing: eight per
+  cent of a phone's 358px is 29px, and the word *Melting* needs 48. Every
+  stop keeps its label and only the slack is shared out, so at 1280 the
+  measured widths are 177/58/166/56/155 — all but exact — and at 390 they
+  are 67/48/63/44/59, leaning the right way and never broken. Weak where it
+  has to be is the compromise; the failure would be the proportions going
+  away, and `check_site.py` measures both: a plateau under 60% of the states
+  either side at 1280, and nothing clipped or overlapping at 390. Proved
+  against both defects — `flex: 1`, and the floor removed, which clips the
+  plateaus to 27px.
+
   Six was the proposal — adding *evaporating* beside *boiling* — and it is
   one stage too many. The sheet labels the liquid-to-gas arrow *Evaporate*
   and the temperature it happens at the *boiling point*: one event under two

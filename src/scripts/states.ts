@@ -338,11 +338,40 @@ export function start(fig: HTMLElement): void {
         : x <= boil ? "liquid"
           : x <= boil + PLATEAU ? "boil" : "gas";
 
+  /**
+   * How much of the scale each stage occupies, which is what makes the row
+   * a scale rather than five equal boxes.
+   *
+   * Positioning the stops as *points* was tried first and shows nothing:
+   * they are the midpoints of their own stretches, so they land at 15, 34,
+   * 52, 70 and 87 per cent — 19, 18, 18 and 17 apart, which is the even
+   * spacing they already had. The information is in the stretches, not the
+   * points: solid 30, melting 8, liquid 28, boiling 8, gas 26. Two thin
+   * slivers between three wide bands, which is the shape of the whole
+   * topic.
+   *
+   * `min-width: max-content` in the stylesheet is the floor. A plateau is
+   * eight per cent of a phone's 358px, which is 29px and cannot hold the
+   * word "Melting", so every stop keeps its label's width and only the
+   * slack is shared out by these numbers. On a phone that leaves the
+   * plateaus a little narrower than the states; on a desktop it is about
+   * two to one and reads properly. Weak where it has to be, never broken.
+   */
+  const SHARE: Record<string, number> = {
+    solid: melt,
+    melt: PLATEAU,
+    liquid: boil - (melt + PLATEAU),
+    boil: PLATEAU,
+    gas: 1 - (boil + PLATEAU),
+  };
+
   const stops = Array.from(
     fig.querySelectorAll<HTMLButtonElement>("[data-stop]"));
   for (const b of stops) {
-    const to = STOPS[b.dataset.stop ?? ""];
+    const key = b.dataset.stop ?? "";
+    const to = STOPS[key];
     if (to === undefined) continue;
+    b.style.setProperty("--share", String(SHARE[key] ?? 1));
     b.addEventListener("click", () => ease(to * 100));
   }
   /**

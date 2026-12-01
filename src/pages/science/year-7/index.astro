@@ -1,20 +1,16 @@
 ---
 /**
- * Year 7 science: the topics, and when each one is assessed.
+ * Year 7 science: the topic, in two parts.
  *
- * Same job as the French hub and the same shape, because it is the same
- * situation: dated school assessments rather than a course anybody designed.
+ * No dates. It started with a countdown per sheet, copied from the French
+ * hub, and they came out: French is revision for two named tests and is
+ * finished when they are, but this is the content and stays true afterwards.
  */
 import { getCollection } from "astro:content";
 import Base from "../../../layouts/Base.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import CardGrid from "../../../components/CardGrid.astro";
-import Countdown from "../../../components/Countdown.astro";
 import Section from "../../../components/Section.astro";
-// The date lives in the data, not here: a calendar year written into a
-// page is the thing check_text.py exists to catch, and the rule that
-// keeps French's dates in its test files applies to this just the same.
-import endTest from "../../../data/science/test.json";
 
 const topics = (await getCollection("scienceTopics")).sort(
   (a, b) => a.data.number - b.data.number,
@@ -25,31 +21,38 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   title="Year 7 Science"
   eyebrow="Year 7 Science"
   heading="Physical and chemical changes"
-  standfirst="The recall sheets, drilled — and the states of matter as particles rather than three boxes."
-  description="Year 7 science revision: physical and chemical changes, the recall questions set for homework, and an interactive particle model."
+  standfirst="Two halves of one topic: what heat does to particles, and what happens when substances react."
+  description="Year 7 science: states of matter and chemical changes — the recall questions, flashcards, and a particle model you can heat up."
 >
   <Breadcrumbs slot="nav" trail={[
     { label: "Home", href: `${base}/` },
     { label: "Year 7 Science" },
   ]} />
 
-  <Section kicker="Two sheets">What is set</Section>
   <CardGrid>
     {topics.map((t) => (
       <a class="door" href={`${base}/science/year-7/${t.data.slug}/`}>
-        <span class="kicker">Homework {t.data.number}</span>
+        <span class="kicker">Part {t.data.number}</span>
         <span class="title">{t.data.title}</span>
         <span class="blurb">{t.data.summary}</span>
         <span class="foot">
           <span class="count">{t.data.recall.length} to learn · {t.data.minutes} min</span>
-          <Countdown date={t.data.due} />
         </span>
       </a>
     ))}
   </CardGrid>
 
-  <Section kicker="Then">{endTest.title}</Section>
-  <p>{endTest.covers} <Countdown date={endTest.date} /></p>
+  <Section kicker="The difference">Physical or chemical?</Section>
+  {/* Mind the line breaks: a newline between a closing tag and the next word
+      is stripped, so `</strong>\n  changes` renders as "physicalchanges".
+      Keep each tag on the same line as the words either side of it. */}
+  <p>
+    Melting, freezing, evaporating and condensing are <strong>physical</strong> changes:
+    the particles rearrange, but they are the same particles, and you can get back
+    what you started with. A <strong>chemical</strong> change makes a new substance
+    and usually cannot be undone — which is the word <em>irreversible</em>, and why
+    the two halves sit together.
+  </p>
 
   <footer class="noprint" slot="footer">
     <span>Year 7 Science</span>

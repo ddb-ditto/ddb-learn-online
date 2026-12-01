@@ -330,7 +330,13 @@ const frenchExercises = defineCollection({
 });
 
 /**
- * Year 7 science: recall sheets set as homework, with a date each is assessed.
+ * Year 7 science: the content, with no dates on it.
+ *
+ * It began with a due date and a countdown per sheet, copied from the French
+ * section, and they were taken out: French is revision for two named tests
+ * and goes quiet after them, but this is the topic itself and is as true in
+ * March as in December. A page that counts down to a date in the past is
+ * worse than one that never mentioned it.
  *
  * Its own collection rather than a reuse of `frenchPacks`, which carries
  * accents, speech and a speaking/reading/writing part that mean nothing here.
@@ -345,9 +351,6 @@ const scienceTopics = defineCollection({
     title: z.string(),
     standfirst: z.string(),
     summary: z.string(),
-    /** When it is assessed. Science has dates for the same reason French does. */
-    due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    assessed: z.string(),
     minutes: z.number().int().min(5).max(40),
     /** Prose read straight off the sheet. */
     facts: z.array(z.string()).default([]),

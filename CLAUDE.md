@@ -220,10 +220,8 @@ and so a different shape: ten packs, two test pages, and no units or sessions.
 - **Dates belong here and only here.** `src/pages/french` and
   `Countdown.astro` are exempt from the no-calendar-years rule; everything else
   in `src/` still is. Keep the dates in the test data, not in a template. The
-  science section is **not** exempt and does not need to be: its dates live in
-  `src/data/science/`, which `check_text.py` does not scan, and the pages read
-  them from there. That is the better pattern and the French pages could move
-  to it.
+  science section has no dates at all and so needs no exemption — see its
+  own section below.
 - **No progress is stored.** Exercises mark in memory and forget: there is no
   account and no score that outlives the tab. Four things are kept in
   `localStorage`, each a setting rather than a judgement, each a deliberate
@@ -603,8 +601,19 @@ and so a different shape: ten packs, two test pages, and no units or sessions.
 
 ## The Year 7 science section
 
-A third section, and a third shape again: school homework sheets with a date
-each is assessed, at `/science/year-7/`. `src/data/science/` holds it.
+A third section, at `/science/year-7/`, and a third shape again: the topic
+itself, in two parts. `src/data/science/` holds it.
+
+- **No dates, deliberately.** It was built with a due date and a countdown
+  per sheet, copied from the French hub, and they were taken straight out
+  again. French is revision for two named tests and goes quiet the day after
+  the second; this is the content, and states of matter is as true in March
+  as in December. A page counting down to a date in the past is worse than
+  one that never mentioned a date. That also means the section needs no
+  exemption from the no-calendar-years rule, and the two parts are named for
+  what they cover — *States of matter*, *Chemical changes* — rather than
+  *Homework 1* and *Homework 2*, which named the errand rather than the
+  subject and left two pages with near-identical titles.
 
 - **Its own collection, not a reuse of `frenchPacks`.** That schema carries
   accents, speech and a speaking/reading/writing part, none of which mean
@@ -935,8 +944,16 @@ white again.
 - **Inline HTML in a prop needs `set:html`.** `lead`, `insist` and
   `contingency` items carry `<em>` and `<strong>`. Rendering them as `{value}`
   prints the tags.
-- **MDX is JSX.** Void tags self-close, a list item must be on one line, and a
-  bare `<` in prose is read as a tag.
+- **MDX is JSX, and so is an `.astro` template.** Void tags self-close, a list
+  item must be on one line, and a bare `<` in prose is read as a tag.
+
+  **A newline between a closing tag and the next word is deleted.** Wrapping
+  a paragraph as `…are <strong>physical</strong>\n  changes:` renders as
+  *physicalchanges*, with no space, and the same for a line that begins with
+  `<em>`. It is invisible in the source — the markup is correct and reads
+  correctly — and it is only visible in the rendered page, which is where it
+  was found. Keep a tag on the same line as the words either side of it, or
+  use `{" "}`.
 - **Two rules that set different properties both apply, and one can undo the
   other.** An answered quiz option is `disabled`, so it takes no more clicks,
   and `.exbtn[disabled]` dims to `opacity: 0.4`. It is also the feedback, and

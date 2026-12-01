@@ -10,7 +10,6 @@
 import { getCollection } from "astro:content";
 import Base from "../../../../layouts/Base.astro";
 import Breadcrumbs from "../../../../components/Breadcrumbs.astro";
-import Countdown from "../../../../components/Countdown.astro";
 import Flashcards from "../../../../components/Flashcards.astro";
 import Note from "../../../../components/Note.astro";
 import Section from "../../../../components/Section.astro";
@@ -46,8 +45,6 @@ const typed = d.recall.filter((r) => !r.symbol);
     { label: d.title },
   ]} />
 
-  <p class="packtime">{d.assessed} · <Countdown date={d.due} /></p>
-
   {d.derived && (
     <Note lead={"Where these questions came from"}>
       <p>{d.derived}</p>
@@ -61,7 +58,7 @@ const typed = d.recall.filter((r) => !r.symbol);
     </>
   )}
 
-  {d.slug === "physical-and-chemical-changes" && (
+  {d.slug === "states-of-matter" && (
     <>
       <Section kicker="The bit a diagram cannot show">Heating a solid</Section>
       <StatesOfMatter />

@@ -162,6 +162,8 @@ with sync_playwright() as pw:
         MARKS = (
             ("/italian/", "is-italian", "logo.png", "the Italian mark"),
             ("/french/year-7/", "is-french", "logo-french.png", "the Year 7 French mark"),
+            ("/science/year-7/", "is-science", "logo-science.png",
+             "the Year 7 Science mark"),
         )
 
         def strings_in(o):
@@ -275,6 +277,24 @@ with sync_playwright() as pw:
         # averages the boundary. It reported 424 failures on a correct file,
         # all of them muted olive 90-100 away in RGB from the card's colour.
         # What matters is whether the card itself is still there.
+        #
+        # Proximity alone is not enough either, and the science mark is what
+        # showed it. Every mark picks up a rim of near-transparent pixels at
+        # the resize, because averaging artwork against the blanked
+        # (0, 0, 0, 0) behind it drags it toward black — and this artwork's
+        # cyan, dragged toward black, lands at about (45, 102, 111), which is
+        # 83 away in RGB and inside the radius. It is teal, not the card.
+        #
+        # So the pixel also has to be shaped like the card: green above blue,
+        # which it is by 90 in the card and by -6 to -17 in the rim. That is
+        # physical rather than a widened tolerance, and it is needed because
+        # at these alphas nothing else can be trusted — a browser canvas is
+        # premultiplied, so round-tripping a pixel at alpha 18 through
+        # getImageData loses most of its colour. That rounding is the only
+        # reason three of the four marks were passing this: the same rim is
+        # on all of them, and the quantiser and the round-trip happened to
+        # move some of it out of the radius. A check passing by luck looks
+        # exactly like a check passing.
         for _, _, name, _ in MARKS:
             got = page.request.get(
                 f"http://127.0.0.1:{httpd.server_address[1]}{BASE}/{name}")
@@ -295,7 +315,9 @@ with sync_playwright() as pw:
                   if (a < 16) continue;
                   opaque++;
                   const far = Math.hypot(r - BG[0], gg - BG[1], b - BG[2]);
-                  if (far < R) { a > 200 ? solid++ : edge++; }
+                  // ...and shaped like it: the card's green sits 90 above
+                  // its blue. The dark teal rim sits below its own blue.
+                  if (far < R && gg - b > 20) { a > 200 ? solid++ : edge++; }
                 }
                 return {w: bmp.width, h: bmp.height, solid, edge, opaque};
             }""", list(got.body()))
@@ -2301,7 +2323,7 @@ with sync_playwright() as pw:
         # Each page carries its own mark and nobody else's, and each mark is
         # measured: loaded, wide enough to read, named for a screen reader, and
         # reserving the right space before it arrives.
-        for path, want, _file, why in MARKS:
+        for path, want, markfile, why in MARKS:
             page.goto(f"{ROOT}{path}")
             marks = page.locator(".logomark")
             if marks.count() != 1:
@@ -2320,6 +2342,39 @@ with sync_playwright() as pw:
             if not (img.get_attribute("alt") or "").strip():
                 fails.append(f"{why} has no alt text")
             mark_reserves_right_space(img, why)
+
+            # The cut-out, on the served file rather than on the page: every
+            # corner of the PNG has to be transparent, or the card it was
+            # drawn on survived and the mark is a bright rectangle on the dark
+            # band. This lived in a block of its own that named the French
+            # file by hand, which is the same mistake the shared MARKS list
+            # was made to end — it would have waved the science mark straight
+            # through. Read in the browser because that is where an `<img>`
+            # that failed to load still lays the right-sized box out.
+            png = page.request.get(
+                f"http://127.0.0.1:{httpd.server_address[1]}{BASE}/{markfile}")
+            if png.status != 200:
+                fails.append(f"{markfile} is {png.status}")
+            else:
+                edges = page.evaluate("""async (bytes) => {
+                    const blob = new Blob([new Uint8Array(bytes)], {type: 'image/png'});
+                    const bmp = await createImageBitmap(blob);
+                    const c = new OffscreenCanvas(bmp.width, bmp.height);
+                    const g = c.getContext('2d');
+                    g.drawImage(bmp, 0, 0);
+                    const at = (x, y) => Array.from(g.getImageData(x, y, 1, 1).data);
+                    return {size: [bmp.width, bmp.height],
+                            corners: [at(1, 1), at(bmp.width - 2, 1),
+                                      at(1, bmp.height - 2),
+                                      at(bmp.width - 2, bmp.height - 2)]};
+                }""", list(png.body()))
+                notes.append(f"{markfile}: {edges['size'][0]}x{edges['size'][1]}, corner "
+                             f"alpha {[c[3] for c in edges['corners']]}")
+                opaque = [c for c in edges["corners"] if c[3] > 16]
+                if opaque:
+                    fails.append(f"{why}: the card it was drawn on was not cut out "
+                                 f"({len(opaque)} opaque corner(s)) — a bright "
+                                 f"rectangle on the dark band")
 
             # The masthead on a marked page is a dark band with the mark on it
             # and nothing else — no eyebrow, no heading, no standfirst. The
@@ -2517,59 +2572,6 @@ with sync_playwright() as pw:
                 continue
             if "on-dark" in (head.first.get_attribute("class") or ""):
                 fails.append(f"the dark band is on {path}, which carries no mark")
-
-        # The Year 7 mark, measured.
-        #
-        # Three ways this breaks without anything throwing. The file can fail
-        # to load, and a broken <img> with width and height attributes still
-        # lays out at the right size, so the box alone proves nothing —
-        # naturalWidth does. The white card it was drawn on can survive the
-        # cut-out, which looks fine on the light theme and is a glaring
-        # rectangle on the dark one. And the heading can go back to repeating
-        # what the mark already says.
-        page.goto(f"{ROOT}/french/year-7/")
-        fr_mark = page.locator(".logomark.is-french")
-        if fr_mark.count() != 1:
-            fails.append(f"the French front page has {fr_mark.count()} French marks")
-        else:
-            box = fr_mark.bounding_box()
-            nat = fr_mark.evaluate(
-                "e => [e.naturalWidth, e.naturalHeight, e.complete]")
-            notes.append(f"french logo: {round(box['width'])}x{round(box['height'])}px "
-                         f"from {nat[0]}x{nat[1]}, alt {fr_mark.get_attribute('alt')!r}")
-            mark_reserves_right_space(fr_mark, "the French mark")
-            if box["width"] < 120:
-                fails.append(f"the French mark renders at {round(box['width'])}px wide")
-            if not (fr_mark.get_attribute("alt") or "").strip():
-                fails.append("the French mark has no alt text")
-
-        # The cut-out: the corners of the served PNG must be transparent, or
-        # the mark is a white rectangle on the dark theme.
-        png = page.request.get(
-            f"http://127.0.0.1:{httpd.server_address[1]}{BASE}/logo-french.png")
-        if png.status != 200:
-            fails.append(f"logo-french.png is {png.status}")
-        else:
-            edges = page.evaluate("""async (bytes) => {
-                const blob = new Blob([new Uint8Array(bytes)], {type: 'image/png'});
-                const bmp = await createImageBitmap(blob);
-                const c = new OffscreenCanvas(bmp.width, bmp.height);
-                const g = c.getContext('2d');
-                g.drawImage(bmp, 0, 0);
-                const at = (x, y) => Array.from(
-                    g.getImageData(x, y, 1, 1).data);
-                return {size: [bmp.width, bmp.height],
-                        corners: [at(1, 1), at(bmp.width - 2, 1),
-                                  at(1, bmp.height - 2),
-                                  at(bmp.width - 2, bmp.height - 2)]};
-            }""", list(png.body()))
-            notes.append(f"french mark corners: "
-                         f"{[c[3] for c in edges['corners']]} alpha")
-            opaque = [c for c in edges["corners"] if c[3] > 16]
-            if opaque:
-                fails.append(f"the French mark's background was not cut out "
-                             f"({len(opaque)} opaque corner(s)) — a white rectangle "
-                             f"on the dark theme")
 
     except Exception as crash:
         # The deepest frame is inside Playwright and says nothing useful. The

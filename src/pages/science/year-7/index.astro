@@ -17,12 +17,15 @@ const topics = (await getCollection("scienceTopics")).sort(
 );
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
+{/*
+  The mark carries the h1 and the masthead has no words in it, the same as
+  the other front pages. What the heading and standfirst used to say is in
+  `description`, which is what a search engine and a shared link show.
+*/}
 <Base
   title="Year 7 Science"
-  eyebrow="Year 7 Science"
-  heading="Physical and chemical changes"
-  standfirst="Two halves of one topic: what heat does to particles, and what happens when substances react."
-  description="Year 7 science: states of matter and chemical changes — the recall questions, flashcards, and a particle model you can heat up."
+  logo="science"
+  description="Year 7 science: two halves of one topic — what heat does to particles, and what happens when substances react. Recall questions, flashcards, and a particle model you can heat up."
 >
   <Breadcrumbs slot="nav" trail={[
     { label: "Home", href: `${base}/` },

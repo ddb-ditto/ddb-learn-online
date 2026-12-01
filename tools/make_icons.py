@@ -7,7 +7,7 @@
 Run it when either source in `brand/` changes; the results are committed, so
 nothing else needs an image library.
 
-There are four sources and they do different jobs.
+There are six sources and they do different jobs.
 
 `brand/wordmark.png` is the wide mark — "DDB" over "learn online". It is the
 site's own logo and appears on the front page, which is the only page that
@@ -31,6 +31,12 @@ pixels can carry.
 `brand/italian.png` is the Italian GCSE mark, for that course's contents
 page. It says "Italian GCSE" on its face and belongs to the course, not the
 site. It arrives on the same green card as the other two.
+
+`brand/science.png` is the Year 7 Science mark, for that section's front
+page, and arrives on the same green card again.
+
+`brand/banner.png` is the front door's artwork, which is not a mark at all:
+it keeps a ground of its own, so it is neither keyed nor quantised.
 """
 import pathlib
 import sys
@@ -59,6 +65,10 @@ FRENCH = BRAND / "french.png"
 # hand-made roundel committed straight to public/ with no source in here at
 # all, which meant nothing regenerated it and nothing checked it.
 ITALIAN = BRAND / "italian.png"
+# The Year 7 Science mark, on the same footing as the other three: a wide
+# wordmark on the green card, for that section's front page and nothing below
+# it.
+SCIENCE = BRAND / "science.png"
 # The front door's banner, which is a different animal from the three marks:
 # it keeps its own background rather than being cut out of one, so it never
 # goes near `dechroma`. It is artwork that fills the top of the page.
@@ -167,6 +177,13 @@ def dechroma(im: Image.Image, keyed: int = 14) -> Image.Image:
     larger of the other two removes the tint and touches nothing else, for
     the same reason the key is safe: in every colour this artwork uses, green
     is already the middle or the smallest channel.
+
+    Nearly. The science mark's yellow has green a hair above red — measured
+    at 6 parts in 255 on average and 14 at worst — so the despill touches a
+    seventh of that file rather than a fiftieth. It is below anything an eye
+    can see and the alternative is a per-file threshold, which is how the
+    four marks would start drifting apart. Worth knowing when the number in
+    the line below looks large for a file with no green in it.
     """
     im = im.convert("RGBA")
     w, h = im.size
@@ -235,7 +252,7 @@ def letter_d(size: int) -> Image.Image:
 
 
 def main() -> int:
-    for src in (WORDMARK, APPICON, FRENCH, ITALIAN):
+    for src in (WORDMARK, APPICON, FRENCH, ITALIAN, SCIENCE, BANNER):
         if not src.exists():
             sys.exit(f"No artwork at {src.relative_to(REPO)}")
 
@@ -275,6 +292,14 @@ def main() -> int:
     it.save(PUBLIC / "logo.png", optimize=True)
     kb = (PUBLIC / "logo.png").stat().st_size / 1024
     print(f"  {'logo.png':22} {it.size[0]}x{it.size[1]}  Italian GCSE        {kb:.0f} KB")
+
+    # The science section's mark, on the same footing again.
+    sc = dechroma(Image.open(SCIENCE))
+    sc.thumbnail((LOGO_WIDTH * 2, LOGO_WIDTH * 2), Image.LANCZOS)
+    sc = quantise(sc, colors=64, dither=False)
+    sc.save(PUBLIC / "logo-science.png", optimize=True)
+    kb = (PUBLIC / "logo-science.png").stat().st_size / 1024
+    print(f"  {'logo-science.png':22} {sc.size[0]}x{sc.size[1]}  Year 7 Science      {kb:.0f} KB")
 
     icon = Image.open(APPICON).convert("RGB")
     for name, size in FROM_ICON.items():

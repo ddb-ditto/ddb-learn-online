@@ -731,16 +731,17 @@ box and one control, and the state label follows rather than leads.
 
 ## The logo
 
-There are three marks, and each belongs to one page — the front page of what
+There are four marks, and each belongs to one page — the front page of what
 it names, and nothing below it.
 
 `public/logo-site.png` is the DDB wordmark. It is the site's, so it goes on the
 front door. `public/logo.png` is the Italian GCSE wordmark, which says so on
 its face, so it stays on `/italian/`. `public/logo-french.png` is the Year 7 French
-wordmark and stays on `/french/year-7/`. None of them goes above a lesson, a
-pack, a test or a deck, where it would compete with the material rather than
-introduce it. `Base.astro` takes `logo="site"`, `"italian"` or `"french"`;
-anything else gets none.
+wordmark and stays on `/french/year-7/`. `public/logo-science.png` is the Year 7
+Science wordmark and stays on `/science/year-7/`. None of them goes above a
+lesson, a pack, a test, a topic or a deck, where it would compete with the
+material rather than introduce it. `Base.astro` takes `logo="site"`,
+`"italian"`, `"french"` or `"science"`; anything else gets none.
 
 **The front door has a banner, not a mark, and it is a different animal.**
 `brand/banner.png` is artwork with a ground of its own — graffiti lettering on
@@ -776,7 +777,7 @@ backdrop, never the sides, where the lettering runs to both edges.
 the banner is a trial: putting `logo="site"` back on the front door restores
 the old masthead whole.
 
-**All three front pages are a dark band and the mark, and nothing else.**
+**All four front pages are a dark band and the mark, and nothing else.**
 The marks are drawn for a dark ground, and on the light theme's white card
 they sat on nothing. `.masthead.on-dark` is the band — the brand's navy, the
 same value as the manifest's `theme_color` and the drawn favicons' background,
@@ -857,11 +858,19 @@ now go through `dechroma`. `brand/french.png` and `brand/wordmark.png`, both
 PNG because both carry an alpha channel that cannot be trusted but cannot be
 thrown away either.
 
-**A check written for one mark has to be written for all of them.** The
-reserved-size check lived inside the site logo's block, so replacing the
-French artwork with one of a different shape sailed straight past it. It is
-`mark_reserves_right_space()` now and both marks are put through it. When a
-third mark appears, put it through too.
+**A check written for one mark has to be written for all of them.** This has
+now been got wrong twice, the same way both times: a check written in the
+block of one mark, naming one file, that quietly waves the next mark through.
+First the reserved-size check, which lived inside the site logo's block, so
+replacing the French artwork with one of a different shape sailed past it —
+`mark_reserves_right_space()` now, and every mark goes through it. Then the
+corner-alpha check, which named `logo-french.png` by hand and would have
+passed a science mark still sitting on its green card.
+
+So there is one `MARKS` list in `check_site.py` and every check reads it.
+**Add a mark there and nowhere else.** The French block that duplicated half
+the loop is gone; adding to the list is now the whole job, and anything that
+cannot be written against the list is a check that will be missed.
 
 **A wordmark drawn on white has to have the white cut away**, or it is a
 glaring rectangle on the dark theme — and that is invisible while you work in
@@ -914,15 +923,52 @@ said a word — no build error, no console message. Anything carrying the base
 path has to be generated.
 `tools/make_icons.py` derives every icon from it and needs Pillow.
 
-**All three marks are generated now, and all three go through `dechroma`.**
+**All four marks are generated, and all four go through `dechroma`.**
 The Italian one used to be a circular roundel committed straight to `public/`
 with no source in `brand/` at all, so nothing regenerated it and nothing
 checked it. It is `brand/italian.png` and `make_icons.py` builds it like the
 others.
 
+**The science mark arrived already cut out, and that is the first one that
+has.** Its alpha is a real eight-bit channel rather than the binary 0-or-255
+the other three came with, and no patch of the card survived. It still goes
+through `dechroma`, because the soft edge is green: the keyed mask is the
+outline of every letter and of the pink cloud, and nothing in the interior.
+Composited on the navy band before and after, the difference is the olive
+fringe going away.
+
+Its yellow is why the despill count looks wrong. In the other three, green is
+the middle or the smallest channel in every colour the artwork uses, so the
+clamp touches about one pixel in fifty; here the yellow lettering has green a
+hair above red, so it touches one in seven. The shift is 6 parts in 255 on
+average and 14 at worst, which is nothing to look at, and the alternative is
+a per-file threshold — which is how four marks start drifting apart. Measure
+before changing it.
+
+**"Is it near the card's green?" is not the test either; "is it *shaped*
+like the card?" is.** Every mark picks up a rim of near-transparent pixels
+at the resize, because averaging the artwork against the blanked
+`(0, 0, 0, 0)` behind it drags it toward black — and this artwork's cyan,
+dragged toward black, is a dark teal 83 away in RGB from the card, inside
+the radius. The science mark failed on 212 of them. The same rim is on all
+four marks; the quantiser and the browser canvas's premultiplied round-trip
+happened to move three of them out of the radius, so three were passing by
+luck. A check passing by luck looks exactly like a check passing.
+
+What separates them is the shape, not the distance: the card's green sits 90
+above its blue, and the teal rim sits below its own. So the test is
+proximity **and** `green - blue > 20`.
+
+**And that edge test cannot be made to fire through the real pipeline, which
+is worth knowing before trying.** The bug it names — the resize averaging the
+card in from behind the transparency — needs an un-premultiplied resize, and
+Pillow's is not one; planting the green under the cleared pixels and resizing
+produces a byte-identical file. It is proved against a halo composited in by
+hand, which is what artwork arriving already resized badly would look like.
+
 That also emptied the stylesheet's default. `.logomark` was the roundel —
 150px wide and pulled 0.35rem left to take up the air inside its ring — with
-the two wordmarks overriding it. All three are wide wordmarks now, so there
+the two wordmarks overriding it. All four are wide wordmarks now, so there
 is one rule and no exceptions. If a roundel ever comes back it needs its own
 class, not a change to the default.
 

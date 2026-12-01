@@ -17,20 +17,20 @@ interface Props {
   description?: string;
   /**
    * Which mark to show, on the way in. Above a lesson any of them would
-   * compete with the material rather than introduce it, so only the three
+   * compete with the material rather than introduce it, so only the four
    * front pages pass one.
    *
    * "site" is the DDB wordmark and belongs to the whole site, so it goes on
    * the front door. "italian" is the GCSE Italian mark, which says so on its
-   * face, and belongs to that course's contents page. "french" is the Year 7
-   * mark and belongs to that section's, the same way — not to a pack, where
-   * the breadcrumb D is the only branding.
+   * face, and belongs to that course's contents page. "french" and "science"
+   * are the two Year 7 marks and belong to those sections', the same way —
+   * not to a pack or a topic, where the breadcrumb D is the only branding.
    */
-  logo?: "site" | "italian" | "french";
+  logo?: "site" | "italian" | "french" | "science";
   /**
    * The front door's banner: artwork across the top of the window, in place
    * of a mark rather than as well as one. See BANNER below for why it is not
-   * one of the three.
+   * one of the marks.
    */
   banner?: boolean;
 }
@@ -42,13 +42,14 @@ const MARKS = {
   site: { src: "logo-site.png", w: 600, h: 355, alt: "DDB Learn online" },
   italian: { src: "logo.png", w: 600, h: 327, alt: "Italian GCSE" },
   french: { src: "logo-french.png", w: 600, h: 457, alt: "Year 7 French" },
+  science: { src: "logo-science.png", w: 600, h: 328, alt: "DDB Learn Science" },
 } as const;
 const mark = logo ? MARKS[logo] : null;
 
 /**
  * The front door's banner: artwork that spans the window above everything.
  *
- * Deliberately not a fourth entry in MARKS. The three marks are cut out of
+ * Deliberately not an entry in MARKS at all. The marks are cut out of
  * the card they were drawn on and placed on a dark band, because they are
  * lettering with no ground of its own. This has a ground — it is a picture —
  * so it is never keyed, never quantised, and never sits on `.on-dark`: a

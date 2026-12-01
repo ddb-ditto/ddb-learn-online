@@ -1,15 +1,19 @@
 # Working on this repository
 
-Two things, published as one static Astro site through GitHub Pages: a two-year
-Edexcel GCSE Italian (1IN0) course taught at home, and a Year 7 French revision
-section for school tests. `README.md` says how to run and publish it;
-`DECISIONS.md` says why it is the way it is and is worth reading before arguing
-with it. This file is the part that is easy to get wrong.
+Three things, published as one static Astro site through GitHub Pages: a
+two-year Edexcel GCSE Italian (1IN0) course taught at home, a Year 7 French
+revision section for school tests, and a Year 7 science section covering a
+topic. `README.md` says how to run and publish it; `DECISIONS.md` says why it
+is the way it is and is worth reading before arguing with it. This file is the
+part that is easy to get wrong.
 
 **Most of this file is about the Italian course.** Where a rule is about one
-subject and not the other it says so — the examined-vocabulary rule and the
-specification rules below are Italian's, and the undated rule is Italian's too.
-The French section has its own section at the end.
+subject and not the others it says so — the examined-vocabulary rule and the
+specification rules below are Italian's, and the undated rule is Italian's and
+science's but not French's. The French and science sections have their own
+sections further down, and the shortest way to tell them apart is who is
+reading: the Italian course is written for the teaching parent, the other two
+for the child revising.
 
 ## The shape of the work
 

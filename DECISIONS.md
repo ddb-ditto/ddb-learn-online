@@ -285,13 +285,12 @@ than only saying no. He has just proved he cannot see the difference unaided.
 
 ## The front page is a choice, not a contents list
 
-Two people use this site for two unrelated things. Stacking both on one page
-made each of them scroll past the other, and made the site look like an Italian
-course with a French appendix rather than two things that happen to share a
-layout.
+Two people use this site for unrelated things. Stacking them on one page made
+each scroll past the other, and made the site look like an Italian course with
+a French appendix rather than separate things that happen to share a layout.
 
-So `/` is two doors and nothing else, and what used to be on it moved to
-`/italian/` unchanged. The counts on each door are read from the content, so a
+So `/` is doors and nothing else — three of them now, the science section
+having joined — and what used to be on it moved to `/italian/` unchanged. The counts on each door are read from the content, so a
 door never advertises something that is not behind it, and the French door
 carries the next test's countdown because that is the thing most likely to be
 why somebody opened the site at all.
@@ -428,17 +427,21 @@ where he was weakest. Pack 10 now has no cards; its drilling is the exercises.
 `check_french.py` holds the line: a wrong spelling may appear in those two
 drills and nowhere else.
 
-## Two marks, one site — and a third place the smaller one appears
+## A mark per section, and a third place a smaller one appears
 
-The site has its own logo now — the DDB wordmark — and it goes on the front
-door, which is the only page belonging to the whole site rather than to one
-subject. The GCSE Italian roundel stays on the Italian contents page, because
-it says "GCSE Italian" on its face and that is still true there.
+Each section's front page carries its own mark and nothing below it does:
+*DDB Learn Italian* on `/italian/`, *Learn French* on `/french/year-7/`,
+*Learn Science* on `/science/year-7/`. One mark branding the whole site and
+one branding a subject was the earlier arrangement, back when there were two
+subjects and the site's own wordmark sat on the front door; the front door
+carries a banner now, and the site wordmark is generated but on no page.
 
-Keeping both was not indecision. One brands a site that teaches two things; the
-other brands one of them.
+A mark per section is not indecision about which to keep. A reader arrives at
+one subject and needs to know which, and the mark says it better than a line
+of type — which is why those pages have no heading at all and the mark carries
+the `h1`.
 
-Neither appears above a lesson or a pack, where a logo competes with the
+None appears above a lesson or a pack, where a logo competes with the
 material — but that left every page a child actually works on with no mark at
 all. So the breadcrumb bar carries one, small, at its left: the drawn D rather
 than the graffiti tile, because at twenty pixels the tile is a coloured smudge

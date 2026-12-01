@@ -1,6 +1,6 @@
 # Lessons and flashcards
 
-Two things live here.
+Three things live here.
 
 **A two-year Pearson Edexcel GCSE Italian (1IN0) course** taught at home. A unit
 is a lesson plan, a set of flashcards per session, and a printable sheet for
@@ -10,11 +10,17 @@ recording what has actually been done.
 packs — the words, the rule behind them, flashcards, and practice that marks
 itself — and a page per test saying which packs to revise and in what order.
 
-The front page is a choice between the two; each has its own contents page
+**A Year 7 science section**, covering one topic in two parts — the facts, the
+recall questions as flashcards and as a typing drill, and a particle model you
+heat up and watch change state.
+
+The front page is a choice between the three; each has its own contents page
 underneath. They share the layout, the stylesheet, the flashcard app and the
-checks, and nothing else. The Italian course is a designed sequence with no dates in it; the
-French section is revision for a test on a named Wednesday. That difference is
-why they are shaped differently rather than forced into one mould.
+checks, and nothing else. The Italian course is a designed sequence with no
+dates in it; the French section is revision for a test on a named Wednesday;
+the science section is content that stays true and carries no dates at all.
+That difference is why they are shaped differently rather than forced into one
+mould.
 
 It is a static [Astro](https://astro.build) site, published to GitHub Pages by
 GitHub Actions. A project page is served from a path named after the

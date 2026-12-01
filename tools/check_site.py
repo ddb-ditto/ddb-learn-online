@@ -160,11 +160,18 @@ with sync_playwright() as pw:
         # below would be asking it the wrong questions. It has its own block.
         # `logo-site.png` is still generated and is now on no page; it is kept
         # against the banner being a trial rather than a decision.
+        # The fourth field says whether the mark was cut out by keying the
+        # green card. Three were; the Italian one was not, because its
+        # artwork is green in places and keying it deleted the lot — see
+        # `key_is_solid` in make_icons.py. Only a keyed mark can be asked
+        # whether any of the card survived, because on the unkeyed one the
+        # card's colour and the artwork's are the same colour.
         MARKS = (
-            ("/italian/", "is-italian", "logo.png", "the Italian mark"),
-            ("/french/year-7/", "is-french", "logo-french.png", "the Year 7 French mark"),
+            ("/italian/", "is-italian", "logo.png", "the Italian mark", False),
+            ("/french/year-7/", "is-french", "logo-french.png",
+             "the Year 7 French mark", True),
             ("/science/year-7/", "is-science", "logo-science.png",
-             "the Year 7 Science mark"),
+             "the Year 7 Science mark", True),
         )
 
         def strings_in(o):
@@ -296,7 +303,11 @@ with sync_playwright() as pw:
         # on all of them, and the quantiser and the round-trip happened to
         # move some of it out of the radius. A check passing by luck looks
         # exactly like a check passing.
-        for _, _, name, _ in MARKS:
+        checked_green = 0
+        for _, _, name, _, keyed in MARKS:
+            if not keyed:
+                continue
+            checked_green += 1
             got = page.request.get(
                 f"http://127.0.0.1:{httpd.server_address[1]}{BASE}/{name}")
             if got.status != 200:
@@ -334,6 +345,14 @@ with sync_playwright() as pw:
                 fails.append(f"{name} has {seen['edge']} edge pixels of the background "
                              f"green — the resize bled it in from behind the "
                              f"transparency")
+        # "No card survived" passes for free if nothing was looked at, and
+        # the keyed flag is exactly the kind of field that gets turned off
+        # one mark at a time until this is checking nothing.
+        notes.append(f"keyed marks checked for surviving card: {checked_green}")
+        if checked_green < 2:
+            fails.append(f"only {checked_green} mark(s) were checked for the green "
+                         f"card — the rest are flagged unkeyed, so this check is "
+                         f"passing on almost nothing")
 
         # The manifest used to be a static file carrying the old repository
         # name, so a rename broke the installed app and nothing said a word.
@@ -2324,7 +2343,7 @@ with sync_playwright() as pw:
         # Each page carries its own mark and nobody else's, and each mark is
         # measured: loaded, wide enough to read, named for a screen reader, and
         # reserving the right space before it arrives.
-        for path, want, markfile, why in MARKS:
+        for path, want, markfile, why, _keyed in MARKS:
             page.goto(f"{ROOT}{path}")
             marks = page.locator(".logomark")
             if marks.count() != 1:
@@ -2423,7 +2442,7 @@ with sync_playwright() as pw:
         wide_ctx = b.new_context(viewport={"width": 1280, "height": 800})
         wide_page = wide_ctx.new_page()
         try:
-            for path, _want, _file, why in MARKS:
+            for path, _want, _file, why, _k in MARKS:
                 wide_page.goto(f"{ROOT}{path}")
                 wide_page.wait_for_timeout(300)
                 head = wide_page.locator(".masthead")

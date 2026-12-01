@@ -1002,11 +1002,46 @@ said a word — no build error, no console message. Anything carrying the base
 path has to be generated.
 `tools/make_icons.py` derives every icon from it and needs Pillow.
 
-**All four marks are generated, and all four go through `dechroma`.**
-The Italian one used to be a circular roundel committed straight to `public/`
-with no source in `brand/` at all, so nothing regenerated it and nothing
-checked it. It is `brand/italian.png` and `make_icons.py` builds it like the
-others.
+**All four marks are generated. Three go through `dechroma` and the Italian
+one must not.** It used to be a circular roundel committed straight to
+`public/` with no source in `brand/` at all, so nothing regenerated it and
+nothing checked it; it is `brand/italian.png` now and `make_icons.py` builds
+it like the others — except for the key.
+
+**Keying is safe only on artwork with no green of its own**, which the
+`dechroma` docstring has always said and which was true of three files:
+red, blue, yellow, black and white, where green is the middle channel or the
+smallest, so "green on top" is only ever the card. The Italian mark is not
+one of those. Lime drips, the outline round DDB, the swoosh under the
+lettering, the olive branch and both Italian flags are green, and keying it
+deleted every one of them — including, on a mark for an Italian course, the
+green of the flag. **The result still looked like a finished piece of
+artwork**, which is why this needs a guard and not care.
+
+Its own greens cluster 30 and 51 away in RGB from the card's, so no radius
+separates them. Two obvious guards were tried and both fail, for the same
+reason: "does it contain green" and "does it contain green far from the
+card's" each count the card itself, because a card left opaque is a large
+green region and so is green artwork. The site wordmark trips both.
+
+What separates them is the *shape* of what would be cut. Card spill is a rim
+one or two pixels wide around everything and card left opaque is a few
+blobs; green artwork is lettering. So `key_is_solid()` erodes the mask twice
+and reports what survives: 6% for the science mark, 11% for the French, 30%
+for the site wordmark — those are its blobs — and 52% for this one.
+`make_icons.py` refuses to key above 40%. Calibrated on four files, so it is
+a prompt to go and look rather than a law, and **looking means rendering the
+mask**: an outline is spill, lettering is artwork.
+
+A mark that is not keyed is trusted to arrive cut out, so that is checked
+instead of assumed — a real alpha channel rather than a binary one, and
+clear corners. Both halves were proved by planting them.
+
+`check_site.py`'s "no background-green survived" check now runs on the keyed
+marks only, because on this one the card's colour and the artwork's are the
+same colour and the question has no answer. It counts what it looked at and
+fails below two, or the keyed flag could be turned off one mark at a time
+until the check was passing on nothing.
 
 **The science mark arrived already cut out, and that is the first one that
 has.** Its alpha is a real eight-bit channel rather than the binary 0-or-255

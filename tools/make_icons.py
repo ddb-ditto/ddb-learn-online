@@ -28,9 +28,9 @@ are drawn here instead: one bold D in the brand's yellow on the brand's navy.
 It is the same two colours and the same first letter, which is as much as 16
 pixels can carry.
 
-`brand/italian.png` is the Italian GCSE mark, for that course's contents
-page. It says "Italian GCSE" on its face and belongs to the course, not the
-site. It arrives on the same green card as the other two.
+`brand/italian.png` is the Italian mark, for that course's contents page.
+It belongs to the course, not the site. Unlike the others it is **not**
+keyed: see `MARKS` below.
 
 `brand/science.png` is the Year 7 Science mark, for that section's front
 page, and arrives on the same green card again.
@@ -157,6 +157,59 @@ CHROMA = (4, 164, 74)
 CHROMA_RADIUS = 100
 
 
+def key_is_solid(im: Image.Image) -> float:
+    """How much of what `dechroma` would cut is a solid shape, not a rim.
+
+    The question this answers is whether a mark can be keyed at all, and it
+    is the question the Italian mark got wrong. Its artwork *is* green in
+    places — lime drips, the outline round DDB, the swoosh under the
+    lettering, the olive branch, both Italian flags — and keying it deleted
+    every one of them, leaving something that still looked like a finished
+    piece of artwork. Its own greens sit 30 and 51 away in RGB from the
+    card's, so no radius separates them and no cleverer key will.
+
+    Two obvious measures do not work, both tried: "does it contain green"
+    and "does it contain green far from the card's" both count the card
+    itself, because a card left opaque is a large green region and so is
+    green artwork.
+
+    What does separate them is the *shape* of what would be cut. Card spill
+    is a rim one or two pixels wide around everything, and card left opaque
+    is a few blobs; green artwork is lettering and drips. So erode the mask
+    twice and see how much is left: measured, 6% for the science mark, 11%
+    for the French, 30% for the site wordmark — whose opaque card patches
+    are the blobs — and 52% for this one.
+
+    Calibrated on four files, so it is a prompt to go and look rather than a
+    law. Looking means rendering the mask: an outline is spill, lettering is
+    artwork.
+    """
+    im = im.convert("RGBA")
+    w, h = im.size
+    px = im.load()
+    cut = [[False] * w for _ in range(h)]
+    n = 0
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            near = ((r - CHROMA[0]) ** 2 + (g - CHROMA[1]) ** 2
+                    + (b - CHROMA[2]) ** 2) ** 0.5 < CHROMA_RADIUS
+            if g - max(r, b) > 14 or near:
+                cut[y][x] = True
+                n += 1
+    if not n:
+        return 0.0
+    for _ in range(2):
+        keep = [[cut[y][x] and y > 0 and y < h - 1 and x > 0 and x < w - 1
+                 and cut[y - 1][x] and cut[y + 1][x]
+                 and cut[y][x - 1] and cut[y][x + 1]
+                 for x in range(w)] for y in range(h)]
+        cut = keep
+    return sum(map(sum, cut)) / n
+
+
 def dechroma(im: Image.Image, keyed: int = 14) -> Image.Image:
     """Take the green background out of artwork that was cut out badly.
 
@@ -256,50 +309,71 @@ def main() -> int:
         if not src.exists():
             sys.exit(f"No artwork at {src.relative_to(REPO)}")
 
-    # The site logo. This artwork came already cut out, badly — see
-    # `dechroma` — so the green is keyed rather than flooded, and the resize
-    # premultiplies so nothing bleeds in from behind the transparent pixels.
-    # Quantised afterwards: this is comic halftone, where a hundred-odd
-    # colours is invisible and the difference between half a megabyte and
-    # forty kilobytes on the page everybody loads first.
-    mark = dechroma(Image.open(WORDMARK))
+    # The four marks, and the one thing that differs between them.
+    #
+    # Three arrive on a green card with an alpha channel already set and
+    # already wrong — strictly binary, with patches of the card left opaque —
+    # so the card is keyed out rather than flooded; see `dechroma`.
+    #
+    # The Italian mark is not keyed, because its artwork *is* green in
+    # places: lime drips, the outline round DDB, the swoosh under the
+    # lettering, the olive branch, both Italian flags. Its own greens sit 30
+    # and 51 away in RGB from the card's, so there is no radius that
+    # separates them, and keying it quietly deleted every one of them. What
+    # makes that safe is that its supplied alpha is a real one — 256 levels,
+    # clear corners, no patch of card left behind — which the guards below
+    # check rather than assume.
+    #
     # `thumbnail` on RGBA does not average the colour behind transparent
-    # pixels into the ones beside them — checked, because the usual advice is
-    # that it does and the fix is to premultiply by hand. On this artwork the
-    # two paths are byte for byte identical, so the hand-rolled version came
-    # back out: a guard that prevents nothing, with a comment saying it
-    # prevents something, is worse than no guard at all.
-    mark.thumbnail((LOGO_WIDTH * 2, LOGO_WIDTH * 2), Image.LANCZOS)
-    mark = quantise(mark, colors=64, dither=False)
-    mark.save(PUBLIC / "logo-site.png", optimize=True)
-    kb = (PUBLIC / "logo-site.png").stat().st_size / 1024
-    print(f"  {'logo-site.png':22} {mark.size[0]}x{mark.size[1]}  wordmark, cut out   {kb:.0f} KB")
-
-    # The French section's mark. Like the site wordmark it arrives already cut
-    # out and already wrong — binary alpha with patches of the green card left
-    # opaque — so it is keyed rather than flooded.
-    fr = dechroma(Image.open(FRENCH))
-    fr.thumbnail((LOGO_WIDTH * 2, LOGO_WIDTH * 2), Image.LANCZOS)
-    fr = quantise(fr, colors=64, dither=False)
-    fr.save(PUBLIC / "logo-french.png", optimize=True)
-    kb = (PUBLIC / "logo-french.png").stat().st_size / 1024
-    print(f"  {'logo-french.png':22} {fr.size[0]}x{fr.size[1]}  Year 7 French       {kb:.0f} KB")
-
-    # The Italian course's mark, on the same footing as the other two.
-    it = dechroma(Image.open(ITALIAN))
-    it.thumbnail((LOGO_WIDTH * 2, LOGO_WIDTH * 2), Image.LANCZOS)
-    it = quantise(it, colors=64, dither=False)
-    it.save(PUBLIC / "logo.png", optimize=True)
-    kb = (PUBLIC / "logo.png").stat().st_size / 1024
-    print(f"  {'logo.png':22} {it.size[0]}x{it.size[1]}  Italian GCSE        {kb:.0f} KB")
-
-    # The science section's mark, on the same footing again.
-    sc = dechroma(Image.open(SCIENCE))
-    sc.thumbnail((LOGO_WIDTH * 2, LOGO_WIDTH * 2), Image.LANCZOS)
-    sc = quantise(sc, colors=64, dither=False)
-    sc.save(PUBLIC / "logo-science.png", optimize=True)
-    kb = (PUBLIC / "logo-science.png").stat().st_size / 1024
-    print(f"  {'logo-science.png':22} {sc.size[0]}x{sc.size[1]}  Year 7 Science      {kb:.0f} KB")
+    # pixels into the ones beside them, checked because the usual advice is
+    # that it does; a hand-rolled premultiply came out byte for byte
+    # identical and was taken back out. Quantised afterwards: comic halftone,
+    # where a hundred-odd colours is invisible and the difference between
+    # half a megabyte and forty kilobytes.
+    MARKS = (
+        (WORDMARK, "logo-site.png", True, "wordmark, cut out"),
+        (FRENCH, "logo-french.png", True, "Year 7 French"),
+        (ITALIAN, "logo.png", False, "Learn Italian"),
+        (SCIENCE, "logo-science.png", True, "Year 7 Science"),
+    )
+    # Above this, what would be keyed is solid shapes rather than a rim and
+    # a few card blobs — which means artwork. See `key_is_solid`.
+    SOLID_MAX = 0.40
+    for src, out, keyed, what in MARKS:
+        art = Image.open(src)
+        if keyed:
+            solid = key_is_solid(art)
+            if solid > SOLID_MAX:
+                sys.exit(
+                    f"{src.name}: {solid:.0%} of what the key would cut is "
+                    f"solid shape rather than a rim, which means the artwork "
+                    f"is green and keying it would delete that green. Render "
+                    f"the mask and look at it: an outline is spill, lettering "
+                    f"is artwork. Then either mark it unkeyed here or raise "
+                    f"SOLID_MAX with a reason.")
+        if not keyed:
+            # Nothing cuts this one out, so the file has to arrive already
+            # cut out properly: a real alpha channel rather than a binary
+            # one, and clear corners.
+            rgba = art.convert("RGBA")
+            levels = len({p[3] for p in rgba.getdata()})
+            w, h = rgba.size
+            corners = [rgba.getpixel(p)[3] for p in
+                       ((1, 1), (w - 2, 1), (1, h - 2), (w - 2, h - 2))]
+            if levels < 32 or max(corners) > 16:
+                sys.exit(f"{src.name} is not keyed, so its own alpha has to be "
+                         f"a usable cut-out: {levels} alpha level(s), corners "
+                         f"{corners}. A binary channel or an opaque corner "
+                         f"means the card is still in there.")
+            mark = rgba
+        else:
+            mark = dechroma(art)
+        mark.thumbnail((LOGO_WIDTH * 2, LOGO_WIDTH * 2), Image.LANCZOS)
+        mark = quantise(mark, colors=64, dither=False)
+        mark.save(PUBLIC / out, optimize=True)
+        kb = (PUBLIC / out).stat().st_size / 1024
+        print(f"  {out:22} {mark.size[0]}x{mark.size[1]}  {what:19} {kb:.0f} KB"
+              f"{'' if keyed else '  (not keyed: its own green)'}")
 
     icon = Image.open(APPICON).convert("RGB")
     for name, size in FROM_ICON.items():

@@ -11,7 +11,6 @@ import { getCollection } from "astro:content";
 import Base from "../../../../layouts/Base.astro";
 import Breadcrumbs from "../../../../components/Breadcrumbs.astro";
 import Flashcards from "../../../../components/Flashcards.astro";
-import Note from "../../../../components/Note.astro";
 import Section from "../../../../components/Section.astro";
 import StatesOfMatter from "../../../../components/StatesOfMatter.astro";
 
@@ -45,22 +44,22 @@ const typed = d.recall.filter((r) => !r.symbol);
     { label: d.title },
   ]} />
 
-  {d.derived && (
-    <Note lead={"Where these questions came from"}>
-      <p>{d.derived}</p>
-    </Note>
-  )}
-
+  {/*
+    The kickers are a route through the page — know, try, learn, then — and
+    not a commentary on it. Where the material came from and why each piece
+    is here is a thing for CLAUDE.md to record; on his page it is somebody
+    else's note left on his revision.
+  */}
   {d.facts.length > 0 && (
     <>
-      <Section kicker="Off the sheet">What it says</Section>
+      <Section kicker="Know these">The facts</Section>
       <ul class="plain">{d.facts.map((f) => <li>{f}</li>)}</ul>
     </>
   )}
 
   {d.slug === "states-of-matter" && (
     <>
-      <Section kicker="The bit a diagram cannot show">Heating a solid</Section>
+      <Section kicker="Try it">Heating a solid</Section>
       <StatesOfMatter />
     </>
   )}

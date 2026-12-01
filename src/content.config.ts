@@ -366,13 +366,6 @@ const scienceTopics = defineCollection({
       /** An answer that is a symbol, not a word: drilled by card, not typed. */
       symbol: z.boolean().default(false),
     })).min(1),
-    /**
-     * Set where the questions are this repository's reading of a diagram
-     * rather than the sheet's own words. Shown on the page: a revision page
-     * that quietly passes off a guess as the teacher's wording is worse than
-     * no page.
-     */
-    derived: z.string().optional(),
   }),
 });
 

@@ -627,28 +627,45 @@ itself, in two parts. `src/data/science/` holds it.
   The source is his class's sheets and nothing outside this repository can
   confirm them. Questions and answers are the sheet's, verbatim.
 
-  Where that is not true it says so **on the page**. The first sheet sets no
-  recall questions at all — it gives two facts and the states diagram and
-  says to learn them — so the eight questions on *States of matter* were
-  written here from that diagram. The answers are the sheet's words; the
-  questions are not, and the page says so. A revision page that quietly
-  passes off a guess as the teacher's wording is worse than no page, because
-  he would learn the guess.
+  Where that is not true, it is recorded **here and not on the page**. The
+  first sheet sets no recall questions at all — it gives two facts and the
+  states diagram and says to learn them — so the eight questions on *States
+  of matter* were written here from that diagram. The answers are the
+  sheet's words; the questions are not.
 
-  **That note said something different and false for a while, and the way it
-  went wrong is the point.** The sheet arrived as two phone screenshots of a
-  wide page, each cut off on the *right*. Read as one picture rather than as
-  two halves, the second looks like a duplicate, and the blank paper below
-  the diagram looks like a photograph that stopped early — so the note
-  claimed a recall table was missing, and asked for a re-photograph that
-  would have shown nothing new. The halves in fact cover the whole sheet and
-  nothing is missing.
+  **That disclosure used to be a note on his page and it has been taken
+  off**, along with the `derived` field that carried it. The risk the note
+  guarded against is that he learns a guess as though it were the teacher's,
+  and that risk is about the *content*: here the content — melting,
+  freezing, evaporating, condensing — is the sheet's, and only the phrasing
+  of the questions is this site's, which costs him nothing. What the note
+  actually did on the page was tell a twelve-year-old revising that his
+  revision might not be the real thing. Provenance is a maintainer's
+  concern, so it lives in this file.
 
-  Two things follow. **Lay the shots side by side before concluding anything
-  is absent**, because a wide sheet on a phone is cut off across, not down.
-  And a claim about the source belongs in the data next to what it describes
-  — it was repeated in three replies before anybody questioned it, which is
-  exactly as long as a wrong note lives when nothing checks it.
+  **That note was also wrong for a while, and the way it went wrong is worth
+  keeping.** The sheet arrived as two phone screenshots of a wide page, each
+  cut off on the *right*. Read as one picture rather than as two halves, the
+  second looks like a duplicate and the blank paper below the diagram looks
+  like a photograph that stopped early — so the note claimed a recall table
+  was missing and asked for a re-photograph that would have shown nothing
+  new. The halves cover the whole sheet. **Lay the shots side by side before
+  concluding anything is absent**, because a wide sheet on a phone is cut
+  off across, not down.
+
+- **The science pages explain neither themselves nor where they came from**,
+  which is the French section's rule and reaches here for the same reason:
+  the reader is the child revising, not the adult who built it. Two section
+  kickers said *Off the sheet* and *The bit a diagram cannot show* — the
+  first is provenance and the second is an argument for why the animation
+  exists. Both were notes-to-self about what needed including, sitting on
+  his page as though they were material.
+
+  The kickers now read **Know these · Try it · Learn them · Then**, which is
+  a route through the page rather than a commentary on it. The test is the
+  French one: *would he find this out by using the page?* If yes it is
+  padding, however well written. The Italian course remains the opposite
+  case, because there the reader genuinely is the teaching parent.
 
 - **Nothing identifying goes in.** The sheets carry a teacher's name, a class
   code and a school crest. None of those are in the repository and none

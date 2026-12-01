@@ -16,8 +16,8 @@ JPEG because it arrives with an alpha channel; see `dechroma` for why that
 alpha is not to be trusted.
 
 `brand/french.png` is the Year 7 French wordmark, for that section's front
-page. Like the site wordmark it arrives with an alpha channel that cannot be
-trusted, so it is keyed rather than flooded.
+page. Like the site wordmark it arrives on the green card, so it is keyed
+rather than flooded.
 
 `brand/appicon.jpg` is the square mark, drawn as an app icon and used as one at
 512, 192 and 180 pixels.

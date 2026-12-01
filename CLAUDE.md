@@ -930,12 +930,20 @@ measured against a plain `thumbnail` and found byte-for-byte identical, so it
 was taken back out. A guard that prevents nothing, with a comment saying it
 prevents something, is worse than no guard.
 
-**Both wordmarks are keyed, not flooded.** The French mark arrived on white
-to begin with and was flooded out from the border; its replacement arrives on
-the same green card as the DDB one, with the same bad binary alpha, so both
-now go through `dechroma`. `brand/french.png` and `brand/wordmark.png`, both
-PNG because both carry an alpha channel that cannot be trusted but cannot be
-thrown away either.
+**Keyed, not flooded.** The French mark arrived on white to begin with and
+was flooded out from the border; every replacement since has arrived on the
+green card, so `dechroma` is the path and `transparent()` is not. All four
+sources are PNG, because all four carry an alpha channel that cannot simply
+be thrown away — though how much it can be trusted now varies: the site
+wordmark's is binary with patches of card left opaque, and the three later
+ones arrive with a real 256-level channel and clear corners. The keying is
+still what cuts the card out of the three that have one to cut.
+
+**The three section marks are now one set**, all 600x328 and all built the
+same way, and each says what it is on its face — DDB Learn Italian, Learn
+French, Learn Science — so each page's `h1` is the mark's alt text and reads
+the same way. `logo-site.png` is the odd one left: the old comic wordmark,
+600x355, on no page since the banner took the front door.
 
 **A check written for one mark has to be written for all of them.** This has
 now been got wrong twice, the same way both times: a check written in the

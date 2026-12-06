@@ -11,6 +11,7 @@ import Base from "../../../layouts/Base.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import CardGrid from "../../../components/CardGrid.astro";
 import Section from "../../../components/Section.astro";
+import revision from "../../../data/science/revision.json";
 
 const topics = (await getCollection("scienceTopics")).sort(
   (a, b) => a.data.number - b.data.number,
@@ -25,7 +26,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 <Base
   title="Year 7 Science"
   logo="science"
-  description="Year 7 science: two halves of one topic — what heat does to particles, and what happens when substances react. Recall questions, flashcards, and a particle model you can heat up."
+  description="Year 7 science: the end-of-topic revision list for physical and chemical changes, with recall questions, flashcards and a particle model you can heat up."
 >
   <Breadcrumbs slot="nav" trail={[
     { label: "Home", href: `${base}/` },
@@ -55,6 +56,23 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     what you started with. A <strong>chemical</strong> change makes a new substance
     and usually cannot be undone — which is the word <em>irreversible</em>.
   </p>
+
+  {/*
+    The teacher's own revision list, word for word, which is the one thing
+    here that cannot be worked out from the material: it says what the test
+    will ask. An item with a page on this site is a link to it and an item
+    without one is plain text — no note either way, because tapping tells
+    him in a second and a note would be a status report for somebody else.
+  */}
+  <Section kicker="The test">{revision.heading}</Section>
+  <p class="revlead">{revision.lead}</p>
+  <ul class="revlist">
+    {revision.items.map((i) => (
+      <li>{i.slug
+        ? <a href={`${base}/science/year-7/${i.slug}/`}>{i.text}</a>
+        : i.text}</li>
+    ))}
+  </ul>
 
   <footer class="noprint" slot="footer">
     <span>Year 7 Science</span>

@@ -226,6 +226,20 @@ and so a different shape: ten packs, two test pages, and no units or sessions.
   in `src/` still is. Keep the dates in the test data, not in a template. The
   science section has no dates at all and so needs no exemption — see its
   own section below.
+
+  **Both tests are now behind, and the section has gone quiet exactly as it
+  was designed to.** That is not a defect, but it did break a check: the
+  front door's next-test flag was one of the subjects the accent-contrast
+  test measured, and it stops existing the day after the last test, so the
+  entry would have failed every run from here on. It is two assertions now,
+  one per case, the way the voice checks are — with a test ahead the flag
+  has to be there and is measured, with none it has to be absent — and six
+  other subjects carry the contrast check either way. Both branches proved.
+
+  What happens to the section now is not a code decision. The packs are
+  still a usable word bank and nothing about them has expired; if a third
+  test is ever set, adding its date to `src/data/french/tests/` brings the
+  countdown and the flag back by itself.
 - **No progress is stored.** Exercises mark in memory and forget: there is no
   account and no score that outlives the tab. Four things are kept in
   `localStorage`, each a setting rather than a judgement, each a deliberate
@@ -670,6 +684,28 @@ itself, in two parts. `src/data/science/` holds it.
   French one: *would he find this out by using the page?* If yes it is
   padding, however well written. The Italian course remains the opposite
   case, because there the reader genuinely is the teaching parent.
+
+- **The revision list is the teacher's, word for word, and it is the one
+  thing here that is not derivable.** The end-of-topic sheet sets no content
+  at all — no facts, no questions — just seven lines saying what the test
+  will ask. That makes it the science equivalent of *the teacher named la
+  bise specifically*: intelligence from the room, which the no-padding rule
+  explicitly keeps. `src/data/science/revision.json`, rendered on the hub.
+
+  An item with a page on this site links to it and an item without one is
+  plain text. **No note says which is which**, because tapping tells him in
+  a second and a note would be a status report for the person who built the
+  site. Three of the seven link today.
+
+  **Four of the seven have no material here and none can be written from
+  this repository**: diffusion, dissolving, conservation of mass, and the
+  science skills. Writing them would be inventing science, which is the rule
+  this section is built on. They need the class's own sheets.
+
+  `check_site.py` asserts every item in the file reaches the page, verbatim
+  and in order, and that the links resolve — a revision list that silently
+  dropped its fifth item is one he would trust with a topic missing. Proved
+  by deleting an item from the built page.
 
 - **Nothing identifying goes in.** The sheets carry a teacher's name, a class
   code and a school crest. None of those are in the repository and none
@@ -1326,6 +1362,28 @@ white again.
   never on the screen. Nothing failed: the data was valid, the exercise
   rendered, the questions appeared. If the schema offers a field, something
   has to assert that the page shows it.
+- **The bug can be a rule that does not exist, and reading finds nothing.**
+  The site had no style for a link in prose, for its whole life. Every link
+  is painted by the component that owns it — `.crumbs a`, `.pagenav a`,
+  `footer a`, the card grid's `a { color: inherit }` — so each one looked
+  right, and a link written in an ordinary sentence fell through to the
+  browser's `rgb(0, 0, 238)`, underlined and blue in the middle of a
+  cream-and-oxblood page. Seven of them, on five pages, four from the
+  start, one being the only route to the run page from *Mix it up*. Nothing
+  in the stylesheet was wrong; grepping for the broken rule finds nothing
+  because there is no rule. `check_site.py` now measures every link on
+  every built page against the browser's own blue.
+
+- **Prove a site-wide style change by diffing every instance, before and
+  after.** `main a` ties with `footer a` on specificity — the footer is
+  inside `<main>` — so the new rule silently repainted all fifty back-links
+  from `--ink-faint` to accent red, and the page it was written for looked
+  perfect. The snapshot said 57 links changed where 7 should have; the fix
+  was to break the tie (`footer a, main footer a`) rather than to rely on
+  source order, which is invisible and reorders itself the next time
+  somebody tidies the file. Scanning the computed colour of all 384 links
+  takes seconds and is the only thing that would have caught it.
+
 - **Always name the encoding.** `read_text()` and `write_text()` without
   `encoding="utf-8"` are how the decks came to say *cittÃ* and *â* instead of
   *città* and an em dash — text already in UTF-8, decoded as Latin-1 and

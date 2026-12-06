@@ -14,6 +14,7 @@ builds its print sheets.
 It serves `dist/` over HTTP under the same base path Pages uses, because that
 base path is part of what can break.
 """
+import datetime
 import functools
 import http.server
 import os
@@ -2298,8 +2299,36 @@ with sync_playwright() as pw:
           return Math.round(((hi + 0.05) / (lo + 0.05)) * 10) / 10;
         }"""
 
+        # The front door's next-test flag exists only while a French test is
+        # still ahead, and both of them are now behind. That is the section
+        # working as designed — it was always going to go quiet the day after
+        # the second — but it means an accent-contrast subject that simply
+        # stops existing, and an entry that would fail every run from here on.
+        #
+        # So it is two assertions, one per case, the way the voice checks are:
+        # with a test ahead the flag has to be there and is measured; with
+        # none it has to be absent. Six other subjects carry the contrast
+        # check either way, so dropping this one does not hollow it out.
+        french_ahead = False
+        for tf in sorted((REPO / "src/data/french/tests").glob("*.json")):
+            when = json.loads(tf.read_text(encoding="utf-8")).get("date")
+            if when and when >= datetime.date.today().isoformat():
+                french_ahead = True
+        page.goto(f"{ROOT}/")
+        flags = page.locator(".door .flag").count()
+        where = "a French test is still ahead" if french_ahead else \
+                "both French tests are behind"
+        notes.append(f"next-test flag: {flags} on the front door, {where}")
+        if french_ahead and not flags:
+            fails.append("a French test is still ahead and the front door shows "
+                         "no countdown flag")
+        if not french_ahead and flags:
+            fails.append(f"both French tests are behind and the front door still "
+                         f"shows {flags} countdown flag(s)")
+
         ON_ACCENT = (
-            ("/", ".door .flag", "the next-test flag on the front page"),
+            *((("/", ".door .flag", "the next-test flag on the front page"),)
+              if french_ahead else ()),
             ("/french/year-7/packs/greetings/", ".exercise .exbtn", "an exercise button"),
             ("/french/year-7/packs/countries/cards/", '.chip[aria-pressed="true"]',
              "the selected deck chip"),
@@ -2593,6 +2622,75 @@ with sync_playwright() as pw:
             if "on-dark" in (head.first.get_attribute("class") or ""):
                 fails.append(f"the dark band is on {path}, which carries no mark")
 
+
+        # --- no link is the browser's own blue ----------------------------
+        #
+        # The site had no rule for a link in prose at all, for a year. Every
+        # link is styled by the component that owns it — `.crumbs a`,
+        # `.pagenav a`, `footer a`, the card grid's `a { color: inherit }` —
+        # so each one looked right and nobody noticed that a link written in
+        # an ordinary sentence fell through to `rgb(0, 0, 238)`. There were
+        # seven, on five pages, and four had been there from the start,
+        # including the only route to the run page from *Mix it up*.
+        #
+        # Reading the stylesheet would never find this: the bug is a rule
+        # that does not exist. So it is measured on every built page.
+        BROWSER_BLUE = ("rgb(0, 0, 238)", "rgb(85, 26, 139)")
+        pages = sorted(
+            str(f.parent.relative_to(DIST)).replace("\\", "/")
+            for f in DIST.rglob("index.html"))
+        pages = ["/" if p_ == "." else f"/{p_}/" for p_ in pages]
+        seen_links = 0
+        for path in pages:
+            page.goto(f"{ROOT}{path}")
+            found = page.evaluate("""(blue) => [...document.querySelectorAll('main a')]
+                .map(a => ({c: getComputedStyle(a).color,
+                            t: a.textContent.trim().slice(0, 40)}))
+                .filter(x => blue.includes(x.c))""", list(BROWSER_BLUE))
+            seen_links += page.locator("main a").count()
+            for f_ in found:
+                fails.append(f"{path} has a link the stylesheet never reached — "
+                             f"{f_['t']!r} is {f_['c']}, the browser's own blue")
+        notes.append(f"links checked for the browser's default blue: "
+                     f"{seen_links} on {len(pages)} page(s)")
+        if seen_links < 100:
+            fails.append(f"only {seen_links} links were looked at — this check is "
+                         f"passing on almost nothing")
+
+        # --- the teacher's revision list ---------------------------------
+        #
+        # It is the one thing in this section that cannot be worked out from
+        # the material: it says what the test will ask. So every item has to
+        # reach the page, verbatim and in order — a list that silently drops
+        # its fifth item is a revision list he would trust and that would be
+        # missing a topic.
+        rev = json.loads((REPO / "src/data/science/revision.json")
+                         .read_text(encoding="utf-8"))
+        page.goto(f"{ROOT}/science/year-7/")
+        shown = [t.strip() for t in page.locator(".revlist li").all_inner_texts()]
+        notes.append(f"revision list: {len(shown)} of {len(rev['items'])} items, "
+                     f"{sum(1 for i in rev['items'] if i.get('slug'))} linked")
+        if len(rev["items"]) < 3:
+            fails.append("the revision list has almost nothing in it — this check "
+                         "is passing on nothing")
+        want = [i["text"] for i in rev["items"]]
+        if shown != want:
+            missing = [w for w in want if w not in shown]
+            fails.append(f"the revision list on the page is not the data: "
+                         f"{len(shown)} item(s) shown, {len(want)} in the file"
+                         + (f", missing {missing[0][:50]!r}" if missing else
+                            ", or in a different order"))
+        # The ones that link have to link somewhere that exists; the rest are
+        # plain on purpose and are not a finding.
+        for i in rev["items"]:
+            if not i.get("slug"):
+                continue
+            href = f"{BASE}/science/year-7/{i['slug']}/"
+            got = page.request.get(
+                f"http://127.0.0.1:{httpd.server_address[1]}{href}")
+            if got.status != 200:
+                fails.append(f"the revision list points at {href}, which is "
+                             f"{got.status}")
 
         # --- the particle model ------------------------------------------
         #

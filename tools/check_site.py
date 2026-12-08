@@ -2657,6 +2657,41 @@ with sync_playwright() as pw:
             fails.append(f"only {seen_links} links were looked at — this check is "
                          f"passing on almost nothing")
 
+        # --- the recall drill accepts the spellings it says it accepts ----
+        #
+        # Both "sulfur" and "sulphur" are right and his own sources use both,
+        # so the card teaches the modern one and the drill marks either
+        # correct. That is a claim about behaviour in a browser, and the
+        # whole feature is one attribute and one `.some()` away from
+        # silently doing nothing: an answer still renders, still marks, and
+        # simply calls the alternative wrong.
+        alts = []
+        for tf in sorted((REPO / "src/data/science/topics").glob("*.json")):
+            topic = json.loads(tf.read_text(encoding="utf-8"))
+            for i, r in enumerate(topic["recall"]):
+                if r.get("also"):
+                    alts.append((topic["slug"], r["a"], r["also"][0]))
+        notes.append(f"recall answers accepting another spelling: {len(alts)}")
+        if len(alts) < 3:
+            fails.append(f"only {len(alts)} answer(s) declare an alternative "
+                         f"spelling — this check is passing on almost nothing")
+        for slug, want, alt in alts[:4]:
+            page.goto(f"{ROOT}/science/year-7/{slug}/")
+            got = page.evaluate("""([want, alt]) => {
+                const inputs = [...document.querySelectorAll('[data-recall] input[data-answer]')];
+                const i = inputs.find((e) => e.dataset.answer === want);
+                if (!i) return 'no input for that answer';
+                i.value = alt;
+                i.dispatchEvent(new Event('input', {bubbles: true}));
+                const li = i.closest('li');
+                li.querySelector('.rcheck').click();
+                return li.querySelector('.rsaid').textContent.trim();
+            }""", [want, alt])
+            if not got.lower().startswith("yes"):
+                fails.append(f"{slug}: typing {alt!r} where the answer is {want!r} "
+                             f"was marked {got[:40]!r} — both spellings are "
+                             f"declared correct and only one is accepted")
+
         # --- the teacher's revision list ---------------------------------
         #
         # It is the one thing in this section that cannot be worked out from

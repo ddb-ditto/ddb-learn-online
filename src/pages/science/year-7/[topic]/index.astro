@@ -74,6 +74,7 @@ const typed = d.recall.filter((r) => !r.symbol);
       <li>
         <p class="rq">{r.q}</p>
         <input type="text" class="exinput" data-answer={r.a} autocomplete="off"
+               data-also={JSON.stringify(r.also ?? [])}
                spellcheck="false" aria-label="Your answer" />
         <button type="button" class="exbtn rcheck">Check</button>
         <p class="rsaid" hidden></p>

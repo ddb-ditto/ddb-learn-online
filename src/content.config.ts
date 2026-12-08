@@ -363,6 +363,18 @@ const scienceTopics = defineCollection({
       q: z.string(),
       a: z.string(),
       syllables: z.string().optional(),
+      /**
+       * Other spellings that are also right, and are marked right.
+       *
+       * For "sulfur" against "sulphur": both are correct, both are accepted
+       * by the exam boards, and his own sources use both — the CGP book one
+       * way, the worksheet and his exercise book the other, sometimes on
+       * facing pages. The card teaches the modern one, which is what IUPAC,
+       * the RSC and WJEC's own papers print; the drill refuses neither,
+       * because marking him down for the traditional spelling would be
+       * marking him on a style guide rather than on chemistry.
+       */
+      also: z.array(z.string()).default([]),
       /** An answer that is a symbol, not a word: drilled by card, not typed. */
       symbol: z.boolean().default(false),
     })).min(1),

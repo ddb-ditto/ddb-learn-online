@@ -763,20 +763,35 @@ itself, in two parts. `src/data/science/` holds it.
   dioxide*, ticked, which is exactly what the drill was changed to when the
   CGP sheet's "-ide" rule would have given *sulphur oxide*.
 
-- **Where his sources disagree on a spelling, the drill picks one and says
-  so.** The CGP book writes *sulphur* and *sulphide*, the worksheet and his
-  own recap write *sulfur* and *sulfide*, and his book has both on facing
-  pages. Marking is strict, so two spellings of one element inside one
-  drill is a trap that teaches nothing about chemistry. Settled on *sulfur*
-  and *sulfide*, which is what his class and the worksheet use; *sulphate*
-  and *sulphuric* keep the "ph" because every one of his sources does.
+- **Sulfur, not sulphur — and the drill accepts both.** Asked outright which
+  it is, the answer turned out to be settled and findable rather than a
+  matter of taste. IUPAC adopted *sulfur* in 1990, the Royal Society of
+  Chemistry followed in 1992 and the British Standards Institution in 1993,
+  the then Qualifications and Curriculum Authority recommended it for
+  England and Wales in 2000, and — the signal that actually matters here —
+  **WJEC's own GCSE Chemistry papers print "sulfur"**, which is his board.
+  So the cards teach *sulfur*, *sulfide*, *sulfate*, *sulfuric*.
 
-  That is a different kind of decision from the "-ide" one — a spelling
-  variant is not a correctness problem and both forms are accepted — so it
-  is recorded as a preference that can be flipped in one command, not as a
-  rule. Mind the obvious trap when flipping it: *Sulphuric* begins with
-  *Sulphur*, so a plain replace turns it into *Sulfuric*, which no source of
-  his writes. It did exactly that the first time.
+  **The first attempt at this was a hybrid and that was the real mistake.**
+  Matching each source word by word gave *sulfur* and *sulfide* but kept
+  *sulphate* and *sulphuric*, on the grounds that every source of his wrote
+  those two with the "ph". That is not a spelling anybody uses: the two sets
+  go together, and picking across them produces something more wrong than
+  either. Match the system, not the word.
+
+  Both spellings are nonetheless correct and both are accepted by the
+  boards, and his own materials use both — the CGP book one way, the
+  worksheet and his exercise book the other, sometimes on facing pages. So
+  `also` on a recall item lists other answers that are marked **right**.
+  Marking him down for the traditional spelling would be marking him on a
+  style guide rather than on chemistry, and it is the kind of wrong mark
+  that teaches him to distrust the drill.
+
+  That is one attribute and one `.some()` away from silently doing nothing —
+  an answer still renders, still marks, and simply calls the alternative
+  wrong — so `check_site.py` types each declared alternative into its own
+  card in a browser and asserts it is marked right. Proved by patching the
+  built bundle to mark on the main answer alone.
 
 - **An answer that is a symbol is drilled by card, not typed.** One recall
   answer is the reaction arrow. Asking a twelve-year-old to type `→` is

@@ -8,12 +8,15 @@
   "facts": [
     "Compounds with two elements end with “-ide”.",
     "That covers a metal joined to a non-metal. Two non-metals usually need “di-” as well — carbon dioxide, sulfur dioxide — and hydrogen with oxygen is simply water.",
-    "The words for the gaps: zinc, copper, copper, magnesium, hydroxide, carbon dioxide, sulphuric, carbonate."
+    "The words for the gaps: zinc, copper, copper, magnesium, hydroxide, carbon dioxide, sulfuric, carbonate."
   ],
   "recall": [
     {
       "q": "Iron + sulfur →",
-      "a": "Iron sulfide"
+      "a": "Iron sulfide",
+      "also": [
+        "Iron sulphide"
+      ]
     },
     {
       "q": "Iron + oxygen →",
@@ -25,7 +28,10 @@
     },
     {
       "q": "Sulfur + oxygen →",
-      "a": "Sulfur dioxide"
+      "a": "Sulfur dioxide",
+      "also": [
+        "Sulphur dioxide"
+      ]
     },
     {
       "q": "Hydrogen + oxygen →",
@@ -33,7 +39,10 @@
     },
     {
       "q": "Magnesium + sulfur →",
-      "a": "Magnesium sulfide"
+      "a": "Magnesium sulfide",
+      "also": [
+        "Magnesium sulphide"
+      ]
     },
     {
       "q": "Aluminium + chlorine →",
@@ -68,7 +77,7 @@
       "a": "carbon dioxide"
     },
     {
-      "q": "______ + Sulphuric acid → Zinc sulphate + Hydrogen",
+      "q": "______ + Sulfuric acid → Zinc sulfate + Hydrogen",
       "a": "zinc"
     },
     {
@@ -80,11 +89,14 @@
       "a": "copper"
     },
     {
-      "q": "Magnesium + ______ acid → Magnesium sulphate + Hydrogen",
-      "a": "sulphuric"
+      "q": "Magnesium + ______ acid → Magnesium sulfate + Hydrogen",
+      "a": "sulfuric",
+      "also": [
+        "sulphuric"
+      ]
     },
     {
-      "q": "______ + Copper sulphate → Copper + Magnesium sulphate",
+      "q": "______ + Copper sulfate → Copper + Magnesium sulfate",
       "a": "magnesium"
     },
     {
@@ -112,12 +124,18 @@
       "a": "Magnesium chloride + hydrogen"
     },
     {
-      "q": "Sulphuric acid + calcium carbonate →",
-      "a": "Water + calcium sulphate + carbon dioxide"
+      "q": "Sulfuric acid + calcium carbonate →",
+      "a": "Water + calcium sulfate + carbon dioxide",
+      "also": [
+        "Water + calcium sulphate + carbon dioxide"
+      ]
     },
     {
       "q": "Copper + sulfur →",
-      "a": "Copper sulfide"
+      "a": "Copper sulfide",
+      "also": [
+        "Copper sulphide"
+      ]
     },
     {
       "q": "Nitric acid + iron oxide →",

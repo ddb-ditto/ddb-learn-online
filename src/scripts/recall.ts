@@ -22,6 +22,18 @@ for (const li of document.querySelectorAll<HTMLElement>("[data-recall] li")) {
   if (!input || !button || !said) continue;
 
   const expected = input.dataset.answer ?? "";
+  /**
+   * Spellings that are also right. The card shows `expected`, which is what
+   * he should learn; these are marked right as well rather than wrong,
+   * because where two spellings are both correct the drill is not the place
+   * to pick a fight about it. JSON rather than a separator, so an answer
+   * containing the separator can never split itself in half.
+   */
+  let also: string[] = [];
+  try {
+    const raw: unknown = JSON.parse(input.dataset.also || "[]");
+    if (Array.isArray(raw)) also = raw.filter((x): x is string => typeof x === "string");
+  } catch { /* a malformed attribute marks on the main answer alone */ }
 
   /** Empty is allowed through, for the reason the run page allows it: a
    *  learner who does not know it yet needs to be shown, not stopped. */
@@ -31,7 +43,8 @@ for (const li of document.querySelectorAll<HTMLElement>("[data-recall] li")) {
 
   const submit = (): void => {
     const typed = input.value.trim();
-    const right = typed !== "" && isCorrect(typed, expected);
+    const right = typed !== ""
+      && [expected, ...also].some((a) => isCorrect(typed, a));
     input.disabled = true;
     button.remove();
     // A blank is not wrong, it is "not yet", so it is not painted red.

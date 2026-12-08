@@ -20,7 +20,6 @@
     { "group": "Name the compound", "q": "Magnesium + sulfur → (heated)", "a": "Magnesium sulfide", "also": ["Magnesium sulphide"] },
     { "group": "Name the compound", "q": "Aluminium + chlorine → (heated)", "a": "Aluminium chloride" },
     { "group": "Name the compound", "q": "Hydrogen + iodine → (heated)", "a": "Hydrogen iodide" },
-    { "group": "Name the compound", "q": "Carbon + oxygen → (burned)", "a": "Carbon dioxide" },
     { "group": "Name the compound", "q": "Iron + bromine → (heated)", "a": "Iron bromide" },
     { "group": "Name the compound", "q": "Potassium + chlorine → (heated)", "a": "Potassium chloride" },
     { "group": "Name the compound", "q": "Lead + oxygen → (heated)", "a": "Lead oxide" },

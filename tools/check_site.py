@@ -2890,6 +2890,43 @@ with sync_playwright() as pw:
                          f"them — the audit found twenty-one, so this is either "
                          f"a regression or a check passing on almost nothing")
 
+        # --- nothing is drilled twice ------------------------------------
+        #
+        # The hub said 31 to learn and one of the 31 was a repeat: *Carbon +
+        # oxygen → (burned)* in "Name the compound" and *Carbon + Oxygen →
+        # (burned) ______* in "Fill the gap" are the same reactants, the
+        # same condition and the same answer, differing only in a capital
+        # and a blank. Both are verbatim from a sheet — the CGP "-ide" list
+        # and the worksheet's word box each happen to contain it — so
+        # neither looked wrong where it sat, and the grouping is what put
+        # them on the same page under different headings.
+        #
+        # The condition is part of the key, deliberately: *Iron + oxygen →
+        # (burned)* and *Iron + oxygen → (in damp air — rusting)* are the
+        # same reactants and the same product on purpose, and are the
+        # clearest thing on that page about why conditions matter.
+        def asked(q: str, a: str) -> tuple:
+            cond = re.findall(r"\(([^)]*)\)", q)
+            left = re.sub(r"\([^)]*\)", "", q).split("\u2192")[0]
+            left = re.sub(r"[^a-z+ ]", "", left.lower()).strip()
+            return (left, " ".join(cond).lower().strip(), a.lower().strip())
+
+        for tf in sorted((REPO / "src/data/science/topics").glob("*.json")):
+            topic = json.loads(tf.read_text(encoding="utf-8"))
+            seen_q: dict = {}
+            for r in topic["recall"]:
+                if "\u2192" not in r["q"]:
+                    continue
+                key = asked(r["q"], r["a"])
+                if not key[0]:
+                    continue
+                if key in seen_q:
+                    fails.append(f"{topic['slug']}: {r['q']!r} and "
+                                 f"{seen_q[key]!r} ask the same reactants under "
+                                 f"the same condition for the same answer — he "
+                                 f"is drilled on it twice and the count says two")
+                seen_q[key] = r["q"]
+
         # --- the teacher's revision list ---------------------------------
         #
         # It is the one thing in this section that cannot be worked out from

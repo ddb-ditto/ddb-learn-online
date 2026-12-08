@@ -927,6 +927,33 @@ itself, in two parts. `src/data/science/` holds it.
   change*; its mirror adds nothing the key words have not already drilled
   three times.
 
+- **Nothing is drilled twice, and the count is how that was found.**
+  Asked whether "31 to learn" was wrong, and the arithmetic was right — 31
+  cards, 31 questions — but one of the 31 was a repeat. *Carbon + oxygen →
+  (burned)* in **Name the compound** and *Carbon + Oxygen → (burned)
+  \_\_\_\_* in **Fill the gap** are the same reactants, the same condition
+  and the same answer, differing only in a capital letter and a blank.
+
+  Neither was wrong where it sat. Both are verbatim from a sheet — the CGP
+  "-ide" list and the worksheet's word box each happen to contain carbon
+  and oxygen — and before the grouping they were twenty-two cards apart in
+  one undifferentiated run. **The grouping is what exposed it**, by putting
+  them on the same page under two headings.
+
+  The one in *Name the compound* went, not the gap-fill: the fact above the
+  drill lists the eight words for the eight gaps verbatim, so removing a
+  gap would leave a sheet's own list with one word too many, while that
+  group had thirteen instances of a single rule and loses nothing by having
+  twelve. *Sulfur + oxygen → sulfur dioxide* still makes the "di-" point.
+  Thirty now.
+
+  **The condition is part of what counts as the same question.** *Iron +
+  oxygen → (burned)* and *Iron + oxygen → (in damp air — rusting)* are the
+  same reactants and the same product on purpose and must not be collapsed
+  — they are the clearest thing on the page about why conditions matter at
+  all. So the check keys on reactants **and** condition **and** answer, and
+  that pair passes while the carbon pair fails.
+
 - **The hub counts what the page asks, not rows in the data file.**
   Reported from use: parts 3 and 7 showed the wrong number of items to
   learn. The tile printed `recall.length`, and two topics hold rows that

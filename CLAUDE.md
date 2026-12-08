@@ -927,6 +927,25 @@ itself, in two parts. `src/data/science/` holds it.
   change*; its mirror adds nothing the key words have not already drilled
   three times.
 
+- **The hub counts what the page asks, not rows in the data file.**
+  Reported from use: parts 3 and 7 showed the wrong number of items to
+  learn. The tile printed `recall.length`, and two topics hold rows that
+  are deliberately not in the drill — science skills' seven presentation
+  criteria and chemical changes' reaction arrow — so the hub advertised 33
+  and 10 where those pages ask 26 and 9.
+
+  Neither page was wrong on its own, which is why it survived: the hub's
+  arithmetic was right about its own data and the topic pages were right
+  about theirs. It is a disagreement *between* two pages, so the check has
+  to read both — it parses each tile and then counts the inputs on the page
+  it links to. Proved against the old count, which it names part by part.
+
+  Part 3's number was never wrong; 31 cards, 31 questions. What was wrong
+  there is that the tile still advertised the figure that had twice been
+  the complaint, with nothing to say the page is now four short sets. So a
+  grouped topic says so — *31 to learn, in 4 sets* — and that is the
+  honest thing to read before deciding whether to open it.
+
 - **A long topic is grouped, and the group is a deck as well as a
   heading.** The size problem under the cut above: science skills and word
   equations are 33 and 31 cards where the other five topics are 5 to 12,

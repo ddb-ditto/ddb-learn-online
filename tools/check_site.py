@@ -2819,6 +2819,48 @@ with sync_playwright() as pw:
             fails.append(f"only {grouped} topic(s) declare groups, so this check "
                          f"is passing on almost nothing")
 
+        # --- the hub's count is what the page actually asks --------------
+        #
+        # Reported from use: parts 3 and 7 showed the wrong number of items
+        # to learn. The tile counted rows in the data file, and two topics
+        # hold rows that are deliberately not in the drill — science skills'
+        # seven presentation criteria and chemical changes' reaction arrow —
+        # so the hub advertised 33 and 10 where the pages ask 26 and 9.
+        #
+        # It is a disagreement between two pages, which is why neither page
+        # looked wrong on its own and why the check has to read both. The
+        # number a learner reads before opening a page has to be the number
+        # of things that page will ask him.
+        page.goto(f"{ROOT}/science/year-7/")
+        tiles = page.evaluate("""() => [...document.querySelectorAll('.door')]
+          .map((a) => ({href: a.getAttribute('href'),
+                        part: a.querySelector('.kicker').textContent.trim(),
+                        count: a.querySelector('.count').textContent.trim()}))""")
+        if len(tiles) < 7:
+            fails.append(f"only {len(tiles)} topic tiles on the science hub")
+        for tile in tiles:
+            m = re.match(r"(\d+) to learn(?:, in (\d+) sets)?", tile["count"])
+            if not m:
+                fails.append(f"{tile['part']}: the tile reads {tile['count']!r}, "
+                             f"which this check cannot parse")
+                continue
+            said, said_sets = int(m.group(1)), int(m.group(2) or 0)
+            page.goto(f"{ROOT}{tile['href'].replace(BASE, '', 1) if BASE and tile['href'].startswith(BASE) else tile['href']}"
+                      if not tile["href"].startswith("http") else tile["href"])
+            real = page.evaluate("""() => ({
+              asks: document.querySelectorAll('[data-recall] input[data-answer]').length,
+              sets: document.querySelectorAll('.recallgroup').length,
+            })""")
+            if said != real["asks"]:
+                fails.append(f"{tile['part']}: the hub says {said} to learn and "
+                             f"the page asks {real['asks']} — the tile is "
+                             f"counting rows in the data rather than questions")
+            if said_sets != (real["sets"] if real["sets"] > 1 else 0):
+                fails.append(f"{tile['part']}: the hub says {said_sets or 'no'} "
+                             f"sets and the page has {real['sets']} headings")
+        notes.append("science hub: " + "; ".join(
+            f"{t['part']} {t['count'].split(' ·')[0]}" for t in tiles))
+
         # --- a reaction says what is being done to it --------------------
         #
         # "Lead carbonate gives lead oxide" was his book's and correctly

@@ -33,17 +33,37 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     { label: "Year 7 Science" },
   ]} />
 
+  {/*
+    "To learn" is what he is actually drilled on, not how many rows the data
+    file holds. Science skills carries seven presentation criteria that are
+    on the flashcards and deliberately out of the typing drill, and chemical
+    changes carries the reaction arrow, which cannot be typed — so the tile
+    advertised 33 and 10 where the pages ask 26 and 9. The number a learner
+    reads before deciding whether to open a page has to be the number of
+    things that page will ask him.
+
+    And where a topic is grouped, the tile says so. Word equations and
+    science skills are the two that were reported as too much, twice; they
+    are four short sets each now, and a hub that still says only "31" is
+    advertising the thing that was the complaint.
+  */}
   <CardGrid>
-    {topics.map((t) => (
-      <a class="door" href={`${base}/science/year-7/${t.data.slug}/`}>
-        <span class="kicker">Part {t.data.number}</span>
-        <span class="title">{t.data.title}</span>
-        <span class="blurb">{t.data.summary}</span>
-        <span class="foot">
-          <span class="count">{t.data.recall.length} to learn · {t.data.minutes} min</span>
-        </span>
-      </a>
-    ))}
+    {topics.map((t) => {
+      const asks = t.data.recall.filter((r) => !r.symbol && !r.cardonly).length;
+      const sets = new Set(t.data.recall.map((r) => r.group).filter(Boolean)).size;
+      return (
+        <a class="door" href={`${base}/science/year-7/${t.data.slug}/`}>
+          <span class="kicker">Part {t.data.number}</span>
+          <span class="title">{t.data.title}</span>
+          <span class="blurb">{t.data.summary}</span>
+          <span class="foot">
+            <span class="count">
+              {asks} to learn{sets > 1 ? `, in ${sets} sets` : ""} · {t.data.minutes} min
+            </span>
+          </span>
+        </a>
+      );
+    })}
   </CardGrid>
 
   <Section kicker="The difference">Physical or chemical?</Section>

@@ -1,0 +1,26 @@
+{
+  "number": 4,
+  "slug": "dissolving",
+  "title": "Dissolving",
+  "standfirst": "Solute, solvent and solution — and which substances dissolve and which do not.",
+  "summary": "The three words that have to be right, and five substances to sort into soluble and insoluble.",
+  "minutes": 10,
+  "facts": [
+    "When a solid dissolves in a liquid a solution is formed. The solid that dissolves is called the solute. The liquid that does the dissolving is called the solvent.",
+    "The water particles collide with the salt crystals, slowly breaking them up. This allows the salt particles to spread."
+  ],
+  "recall": [
+    { "q": "What is the solid that dissolves called?", "a": "Solute", "syllables": "sol-ute" },
+    { "q": "What is the liquid that does the dissolving called?", "a": "Solvent", "syllables": "sol-vent" },
+    { "q": "What is formed when a solid dissolves in a liquid?", "a": "Solution", "syllables": "sol-u-tion" },
+    { "q": "In salt solution, what is the solute?", "a": "Salt" },
+    { "q": "In salt solution, what is the solvent?", "a": "Water" },
+    { "q": "What word describes a substance that will dissolve?", "a": "Soluble", "syllables": "sol-u-ble" },
+    { "q": "What word describes a substance that will not dissolve?", "a": "Insoluble", "syllables": "in-sol-u-ble" },
+    { "q": "Salt in water — soluble or insoluble?", "a": "Soluble" },
+    { "q": "Sugar in water — soluble or insoluble?", "a": "Soluble" },
+    { "q": "Copper sulphate in water — soluble or insoluble?", "a": "Soluble" },
+    { "q": "Sand in water — soluble or insoluble?", "a": "Insoluble" },
+    { "q": "Chalk in water — soluble or insoluble?", "a": "Insoluble" }
+  ]
+}

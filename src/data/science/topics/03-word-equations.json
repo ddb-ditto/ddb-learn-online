@@ -3,17 +3,17 @@
   "slug": "word-equations",
   "title": "Word equations",
   "standfirst": "Naming the compound two elements make, and filling the gaps in an equation.",
-  "summary": "The “-ide” rule and where it stops, then a word box to fill the gaps in eight equations.",
+  "summary": "The “-ide” rule and where it stops, a word box to fill, and the reactions off the Reactants and Products sheet.",
   "minutes": 15,
   "facts": [
     "Compounds with two elements end with “-ide”.",
-    "That covers a metal joined to a non-metal. Two non-metals usually need “di-” as well — carbon dioxide, sulphur dioxide — and hydrogen with oxygen is simply water.",
+    "That covers a metal joined to a non-metal. Two non-metals usually need “di-” as well — carbon dioxide, sulfur dioxide — and hydrogen with oxygen is simply water.",
     "The words for the gaps: zinc, copper, copper, magnesium, hydroxide, carbon dioxide, sulphuric, carbonate."
   ],
   "recall": [
     {
-      "q": "Iron + sulphur →",
-      "a": "Iron sulphide"
+      "q": "Iron + sulfur →",
+      "a": "Iron sulfide"
     },
     {
       "q": "Iron + oxygen →",
@@ -24,16 +24,16 @@
       "a": "Magnesium oxide"
     },
     {
-      "q": "Sulphur + oxygen →",
-      "a": "Sulphur dioxide"
+      "q": "Sulfur + oxygen →",
+      "a": "Sulfur dioxide"
     },
     {
       "q": "Hydrogen + oxygen →",
       "a": "Water"
     },
     {
-      "q": "Magnesium + sulphur →",
-      "a": "Magnesium sulphide"
+      "q": "Magnesium + sulfur →",
+      "a": "Magnesium sulfide"
     },
     {
       "q": "Aluminium + chlorine →",
@@ -94,6 +94,46 @@
     {
       "q": "Sodium ______ + Hydrochloric acid → Sodium chloride + Water",
       "a": "hydroxide"
+    },
+    {
+      "q": "Reactants always go on which side of the arrow?",
+      "a": "Left"
+    },
+    {
+      "q": "Products always go on which side of the arrow?",
+      "a": "Right"
+    },
+    {
+      "q": "Eggs + milk + flour →",
+      "a": "Pancake"
+    },
+    {
+      "q": "Hydrochloric acid + magnesium →",
+      "a": "Magnesium chloride + hydrogen"
+    },
+    {
+      "q": "Sulphuric acid + calcium carbonate →",
+      "a": "Water + calcium sulphate + carbon dioxide"
+    },
+    {
+      "q": "Copper + sulfur →",
+      "a": "Copper sulfide"
+    },
+    {
+      "q": "Nitric acid + iron oxide →",
+      "a": "Iron nitrate + water"
+    },
+    {
+      "q": "Iron + oxygen → (rusting)",
+      "a": "Iron oxide"
+    },
+    {
+      "q": "Photosynthesis: carbon dioxide + water →",
+      "a": "Glucose + oxygen"
+    },
+    {
+      "q": "Respiration: glucose + oxygen →",
+      "a": "Carbon dioxide + water + energy"
     }
   ]
 }

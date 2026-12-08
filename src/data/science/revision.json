@@ -7,10 +7,12 @@
       "slug": "states-of-matter"
     },
     {
-      "text": "Recall the process of diffusion and explain how it happens"
+      "text": "Recall the process of diffusion and explain how it happens",
+      "slug": "diffusion"
     },
     {
-      "text": "Dissolving – define the keywords and use them when describing experiments"
+      "text": "Dissolving – define the keywords and use them when describing experiments",
+      "slug": "dissolving"
     },
     {
       "text": "Identification of physical and chemical changes",
@@ -21,7 +23,8 @@
       "slug": "word-equations"
     },
     {
-      "text": "Explain and calculate conservation of mass"
+      "text": "Explain and calculate conservation of mass",
+      "slug": "conservation-of-mass"
     },
     {
       "text": "Science skill – method, fair test, presenting results and graph reading"

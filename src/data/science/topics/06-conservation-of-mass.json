@@ -1,0 +1,22 @@
+{
+  "number": 6,
+  "slug": "conservation-of-mass",
+  "title": "Conservation of mass",
+  "standfirst": "Nothing is lost in a reaction — and why the scales sometimes seem to say otherwise.",
+  "summary": "Why the masses balance, when they appear not to, and three to work out.",
+  "minutes": 10,
+  "facts": [
+    "A chemical reaction is a change in which atoms are rearranged to create new substances.",
+    "In these reactions, the total mass of reactants is equal to the total mass of products. This is called conservation of mass.",
+    "If one of the reactants is a gas, the mass appears to have increased."
+  ],
+  "recall": [
+    { "q": "What is it called when the total mass of the reactants equals the total mass of the products?", "a": "Conservation of mass" },
+    { "q": "In a chemical reaction, atoms are not made or destroyed. What are they?", "a": "Rearranged" },
+    { "q": "If one of the reactants is a gas, what appears to happen to the mass?", "a": "It appears to increase" },
+    { "q": "Copper + sulfur → copper sulfide. 5.1 g of copper reacts with 2.0 g of sulfur. What mass of copper sulfide is made, in grams?", "a": "7.1" },
+    { "q": "Lead carbonate → lead oxide + carbon dioxide. 3.5 g of lead carbonate makes 3.0 g of lead oxide. What mass of carbon dioxide is made, in grams?", "a": "0.5" },
+    { "q": "A sealed flask of reacting chemicals weighs 180 g at the start. What does it weigh at the end, in grams?", "a": "180" },
+    { "q": "An open can of cola weighs 180 g, then 175 g after being left out. What has left the can?", "a": "Gas" }
+  ]
+}

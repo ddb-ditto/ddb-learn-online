@@ -1,0 +1,19 @@
+{
+  "number": 5,
+  "slug": "diffusion",
+  "title": "Diffusion",
+  "standfirst": "The movement of particles from a high concentration to a lower one, and what makes it faster.",
+  "summary": "The definition both ways round, and what the hot and cold beakers showed.",
+  "minutes": 10,
+  "facts": [
+    "Diffusion is the movement of particles from a high concentration to a lower concentration.",
+    "In the perfume experiment, the further the smell travelled the weaker it became."
+  ],
+  "recall": [
+    { "q": "What is the movement of particles from a high concentration to a lower concentration called?", "a": "Diffusion", "syllables": "dif-fu-sion" },
+    { "q": "Diffusion is the movement of particles from a high concentration to a ______ concentration.", "a": "Lower" },
+    { "q": "In the hot and cold beakers, which spread the particles faster?", "a": "Hot" },
+    { "q": "In the perfume experiment, what happened to the smell the further it travelled?", "a": "Weaker" },
+    { "q": "Why can you smell perfume from the other side of the room?", "a": "Diffusion" }
+  ]
+}

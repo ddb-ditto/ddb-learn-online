@@ -736,6 +736,48 @@ itself, in two parts. `src/data/science/` holds it.
   surely as his name would. Same rule as `names.json`, and it covers the
   photographs themselves — the sheets are read and typed in, never committed.
 
+  **His exercise book is the harder case and it has already come up.** The
+  diffusion write-up records a class experiment by name: his own, in full,
+  and three classmates', with their results beside them. The science on
+  that page is good and went in; not one of the names did, nor the initials
+  the diagram is labelled with. The same goes for the invented pupils the
+  *Reactants and Products* worksheet hangs its questions on — *Sam mixed
+  eggs, milk and flour* — which are dropped not because they identify
+  anybody but because the chemistry is the question and a name is not part
+  of it, so there is no reason to carry one.
+
+  Dates in the book (**tachwedd**, **Rhagfyr**, *30 November*) stay out too,
+  under the section's own no-dates rule.
+
+- **His own notes contain mistakes, and the site does not copy them.** The
+  class recap in his book has *Iron + oxygen → Iron dioxide*, which is not
+  a compound, and leaves *calcium carbonate + hydrochloric acid* at one
+  product when there are three. The standing instruction — actual chemistry,
+  and if his book is wrong we do not follow it — covers his handwriting as
+  much as the printed sheet, and this is the case it was really written for.
+  Prefer a printed source where one exists; where only the book has it, the
+  chemistry decides.
+
+  One thing in the book settled an earlier open question rather than
+  creating one. The class recap's first line is *Sulfur + oxygen → sulfur
+  dioxide*, ticked, which is exactly what the drill was changed to when the
+  CGP sheet's "-ide" rule would have given *sulphur oxide*.
+
+- **Where his sources disagree on a spelling, the drill picks one and says
+  so.** The CGP book writes *sulphur* and *sulphide*, the worksheet and his
+  own recap write *sulfur* and *sulfide*, and his book has both on facing
+  pages. Marking is strict, so two spellings of one element inside one
+  drill is a trap that teaches nothing about chemistry. Settled on *sulfur*
+  and *sulfide*, which is what his class and the worksheet use; *sulphate*
+  and *sulphuric* keep the "ph" because every one of his sources does.
+
+  That is a different kind of decision from the "-ide" one — a spelling
+  variant is not a correctness problem and both forms are accepted — so it
+  is recorded as a preference that can be flipped in one command, not as a
+  rule. Mind the obvious trap when flipping it: *Sulphuric* begins with
+  *Sulphur*, so a plain replace turns it into *Sulfuric*, which no source of
+  his writes. It did exactly that the first time.
+
 - **An answer that is a symbol is drilled by card, not typed.** One recall
   answer is the reaction arrow. Asking a twelve-year-old to type `→` is
   asking about his keyboard, so `symbol: true` keeps it on the flashcards and

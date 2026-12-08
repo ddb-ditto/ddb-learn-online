@@ -707,6 +707,29 @@ itself, in two parts. `src/data/science/` holds it.
   dropped its fifth item is one he would trust with a topic missing. Proved
   by deleting an item from the built page.
 
+- **Where the sheet is wrong, the site is right — and that is a decision
+  somebody made, not a liberty.** The equations sheet prints one rule,
+  *compounds with two elements end with "-ide"*, and the rule only covers a
+  metal joined to a non-metal. Followed blindly it gives *sulphur oxide*,
+  *hydrogen oxide* and *carbon oxide*, which are respectively not a compound
+  name, a name nobody uses for water, and a name the sheet's own next
+  question contradicts — Q2's word box has *carbon dioxide* for that exact
+  reaction. The three were left blank at first, under the rule that a
+  disagreement in the source is the teacher's to settle. Asked, the answer
+  was: **actual chemistry; if his book is wrong we should not follow it.**
+
+  So the drill teaches *sulphur dioxide*, *water* and *carbon dioxide*, and
+  a line on the page says where the "-ide" rule stops — which is content
+  this site wrote, the second time that has happened after the hub's
+  *Physical or chemical?* explainer. That is the limit of the exception: it
+  licenses being **right** where the source is wrong, not rewriting a source
+  that is merely worded oddly. The questions are still the sheet's, verbatim.
+
+  The cost is real and was weighed. He is marked by a teacher, not by
+  chemistry, so if that workbook's answer key says *sulphur oxide* he loses
+  a mark for the better answer. *Water* and *carbon dioxide* carry no such
+  risk — no mark scheme refuses either.
+
 - **Nothing identifying goes in.** The sheets carry a teacher's name, a class
   code and a school crest. None of those are in the repository and none
   should be: it is public, and they identify a real child's real school as

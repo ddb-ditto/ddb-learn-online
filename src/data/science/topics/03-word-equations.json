@@ -3,30 +3,97 @@
   "slug": "word-equations",
   "title": "Word equations",
   "standfirst": "Naming the compound two elements make, and filling the gaps in an equation.",
-  "summary": "The “-ide” rule applied, and a word box to fill the gaps in eight equations.",
+  "summary": "The “-ide” rule and where it stops, then a word box to fill the gaps in eight equations.",
   "minutes": 15,
   "facts": [
     "Compounds with two elements end with “-ide”.",
+    "That covers a metal joined to a non-metal. Two non-metals usually need “di-” as well — carbon dioxide, sulphur dioxide — and hydrogen with oxygen is simply water.",
     "The words for the gaps: zinc, copper, copper, magnesium, hydroxide, carbon dioxide, sulphuric, carbonate."
   ],
   "recall": [
-    { "q": "Iron + sulphur →", "a": "Iron sulphide" },
-    { "q": "Iron + oxygen →", "a": "Iron oxide" },
-    { "q": "Magnesium + oxygen →", "a": "Magnesium oxide" },
-    { "q": "Magnesium + sulphur →", "a": "Magnesium sulphide" },
-    { "q": "Aluminium + chlorine →", "a": "Aluminium chloride" },
-    { "q": "Hydrogen + iodine →", "a": "Hydrogen iodide" },
-    { "q": "Iron + bromine →", "a": "Iron bromide" },
-    { "q": "Potassium + chlorine →", "a": "Potassium chloride" },
-    { "q": "Lead + oxygen →", "a": "Lead oxide" },
-    { "q": "Calcium + oxygen →", "a": "Calcium oxide" },
-    { "q": "Carbon + Oxygen → ______", "a": "carbon dioxide" },
-    { "q": "______ + Sulphuric acid → Zinc sulphate + Hydrogen", "a": "zinc" },
-    { "q": "______ + Chlorine → Copper chloride", "a": "copper" },
-    { "q": "Hydrogen + Copper oxide → ______ + Water", "a": "copper" },
-    { "q": "Magnesium + ______ acid → Magnesium sulphate + Hydrogen", "a": "sulphuric" },
-    { "q": "______ + Copper sulphate → Copper + Magnesium sulphate", "a": "magnesium" },
-    { "q": "Copper ______ → Copper oxide + Carbon dioxide", "a": "carbonate" },
-    { "q": "Sodium ______ + Hydrochloric acid → Sodium chloride + Water", "a": "hydroxide" }
+    {
+      "q": "Iron + sulphur →",
+      "a": "Iron sulphide"
+    },
+    {
+      "q": "Iron + oxygen →",
+      "a": "Iron oxide"
+    },
+    {
+      "q": "Magnesium + oxygen →",
+      "a": "Magnesium oxide"
+    },
+    {
+      "q": "Sulphur + oxygen →",
+      "a": "Sulphur dioxide"
+    },
+    {
+      "q": "Hydrogen + oxygen →",
+      "a": "Water"
+    },
+    {
+      "q": "Magnesium + sulphur →",
+      "a": "Magnesium sulphide"
+    },
+    {
+      "q": "Aluminium + chlorine →",
+      "a": "Aluminium chloride"
+    },
+    {
+      "q": "Hydrogen + iodine →",
+      "a": "Hydrogen iodide"
+    },
+    {
+      "q": "Carbon + oxygen →",
+      "a": "Carbon dioxide"
+    },
+    {
+      "q": "Iron + bromine →",
+      "a": "Iron bromide"
+    },
+    {
+      "q": "Potassium + chlorine →",
+      "a": "Potassium chloride"
+    },
+    {
+      "q": "Lead + oxygen →",
+      "a": "Lead oxide"
+    },
+    {
+      "q": "Calcium + oxygen →",
+      "a": "Calcium oxide"
+    },
+    {
+      "q": "Carbon + Oxygen → ______",
+      "a": "carbon dioxide"
+    },
+    {
+      "q": "______ + Sulphuric acid → Zinc sulphate + Hydrogen",
+      "a": "zinc"
+    },
+    {
+      "q": "______ + Chlorine → Copper chloride",
+      "a": "copper"
+    },
+    {
+      "q": "Hydrogen + Copper oxide → ______ + Water",
+      "a": "copper"
+    },
+    {
+      "q": "Magnesium + ______ acid → Magnesium sulphate + Hydrogen",
+      "a": "sulphuric"
+    },
+    {
+      "q": "______ + Copper sulphate → Copper + Magnesium sulphate",
+      "a": "magnesium"
+    },
+    {
+      "q": "Copper ______ → Copper oxide + Carbon dioxide",
+      "a": "carbonate"
+    },
+    {
+      "q": "Sodium ______ + Hydrochloric acid → Sodium chloride + Water",
+      "a": "hydroxide"
+    }
   ]
 }

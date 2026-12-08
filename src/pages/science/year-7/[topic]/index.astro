@@ -13,6 +13,7 @@ import Breadcrumbs from "../../../../components/Breadcrumbs.astro";
 import Flashcards from "../../../../components/Flashcards.astro";
 import Section from "../../../../components/Section.astro";
 import StatesOfMatter from "../../../../components/StatesOfMatter.astro";
+import Diffusion from "../../../../components/Diffusion.astro";
 
 export async function getStaticPaths() {
   const topics = await getCollection("scienceTopics");
@@ -64,6 +65,13 @@ const typed = d.recall.filter((r) => !r.symbol);
     </>
   )}
 
+  {d.slug === "diffusion" && (
+    <>
+      <Section kicker="Try it">The perfume experiment</Section>
+      <Diffusion />
+    </>
+  )}
+
   <Section kicker="Learn them">Cards</Section>
   <Flashcards cards={cards} practise scope={`sci7-${d.slug}`} />
 
@@ -90,5 +98,6 @@ const typed = d.recall.filter((r) => !r.symbol);
 
 <script>
   import "../../../../scripts/states";
+  import "../../../../scripts/diffusion";
   import "../../../../scripts/recall";
 </script>

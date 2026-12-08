@@ -1574,6 +1574,96 @@ details.note.aside > p:last-child { margin-bottom: 0; }
   .states canvas { opacity: 0.97; }
 }
 
+/* ----------------------------------------------------------------------
+   The perfume experiment. Shares the states model's furniture — card, head,
+   caption, a row of stops — because they are the same kind of object on the
+   same kind of page, and a second set of near-identical rules would have
+   drifted apart by the second change.
+
+   The canvas is the one real difference and it is deliberate: the states
+   model is capped at 26rem because a liquid needs depth to read as a liquid,
+   and this one runs the full column because the subject is a distance being
+   crossed. Same decision, opposite answer.
+   ---------------------------------------------------------------------- */
+.diffuse {
+  margin: 1.1rem 0 1.6rem; padding: 1.1rem 1.2rem 1.2rem;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 5px;
+  max-width: 42rem;
+}
+.diffuse .diffhead {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 0 0 0.6rem;
+}
+.diffuse .diffname {
+  font-family: var(--sans); font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.11em; text-transform: uppercase; color: var(--k-say);
+}
+.diffuse .difftime {
+  font-family: var(--sans); font-size: 1.05rem; color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.diffuse canvas {
+  display: block; width: 100%; height: 190px;
+  border-radius: 4px; background: transparent;
+}
+.diffuse .diffbands { list-style: none; padding: 0; margin: 0.8rem 0 0; }
+.diffuse .diffband {
+  display: grid; grid-template-columns: 9.5rem 1fr 2.6rem;
+  align-items: center; gap: 0.5rem; margin: 0.3rem 0;
+}
+.diffuse .diffbandname {
+  font-family: var(--sans); font-size: 0.78rem; color: var(--ink-soft);
+}
+/* The track is always full width so the three bars are read against each
+   other, which is the comparison the figure is for. A bar sized to its own
+   content would make every band look full. */
+.diffuse .diffbar {
+  display: block; height: 0.6rem; border-radius: 3px;
+  background: var(--rule); overflow: hidden;
+}
+.diffuse .diffbar i {
+  display: block; height: 100%; width: 0;
+  background: var(--k-say); transition: width 0.25s linear;
+}
+.diffuse .diffcount {
+  font-family: var(--sans); font-size: 0.78rem; text-align: right;
+  color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+.diffuse .diffsays {
+  font-size: 0.93rem; line-height: 1.55; color: var(--ink-soft);
+  /* Held at the tallest of the four messages, so the card does not jump as
+     the phase changes under the reader. */
+  min-height: 5.8em; margin: 0.8rem 0 0;
+}
+.diffuse .diffrow { display: flex; gap: 0.3rem; margin-top: 0.4rem; }
+.diffuse .diffstop {
+  flex: 1 1 0; min-width: max-content;
+  font-family: var(--sans); font-size: 0.82rem; line-height: 1.25;
+  padding: 0.5rem 0.3rem; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--rule); background: var(--card); color: var(--accent);
+  white-space: nowrap;
+}
+.diffuse .diffstop.here {
+  background: var(--accent); border-color: var(--accent); color: var(--on-accent);
+  font-weight: 600;
+}
+/* The release button carries `.exbtn` in the markup and that was not enough:
+   every rule for `.exbtn` in this file is written under `.exercise` or
+   `.recall`, and this figure is neither. So it matched nothing and fell
+   through to the browser's own grey button — which is exactly the failure
+   this file already records once, and it shipped again because nothing in
+   the DOM looks wrong and the dark theme is where you would notice. Painted
+   here rather than by loosening `.exbtn`, which would repaint every control
+   on the site to find out what else depends on the scoping. */
+.diffuse .diffgo {
+  margin-top: 0.6rem; width: 100%;
+  font-family: var(--sans); font-size: 0.88rem;
+  padding: 0.5rem 0.95rem; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
+  line-height: 1.25;
+}
+.diffuse .diffgo:hover { opacity: 0.88; }
+
 .recall { list-style: none; padding: 0; margin: 0.6rem 0 1.6rem; max-width: 42rem; }
 .recall li {
   padding: 0.9rem 0; border-bottom: 1px solid var(--rule);

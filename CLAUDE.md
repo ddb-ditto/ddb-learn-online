@@ -849,10 +849,36 @@ itself, in two parts. `src/data/science/` holds it.
   never tells the learner what he got wrong, and the criterion is drilled
   without any example attached to him.
 
-  **Fair tests are the one part of that revision line still thin.**
-  Independent and dependent variables are here and drilled; a control
-  variable, and the phrase *fair test* itself, appear nowhere in the
-  photographs.
+  **The key-words sheet closed the fair-test gap, and it arrived last.**
+  For a while this was recorded here as the one thin part of that revision
+  line: independent and dependent variables were drilled, and a control
+  variable — and the phrase *fair test* itself — appeared nowhere in the
+  photographs. Asked whether it had been covered before, the answer from
+  this repository and from every transcript on the machine was no, and that
+  was said plainly rather than papered over. The sheet then turned up.
+
+  It gives ten key words with a definition each — hazard, risk, independent,
+  dependent, anomaly, continuous, categoric, **valid**, precision, accurate
+  — and *valid* is the fair test: "answers the posed question while
+  controlling variables except independent". Those ten definitions are the
+  source and the cards are built on them.
+
+  **The link from *valid* to *fair test* is this site's and not the
+  sheet's.** The sheet never uses the phrase; the teacher's revision list
+  uses nothing else. Joining them is necessary for him to revise the line he
+  was actually given, and it is standard rather than invented, but it is a
+  judgement and so it is written down here. *Fair test* is an accepted
+  answer on the card, not the printed one.
+
+  **The document it came in is not all source.** Each word arrived as a
+  quoted "the sheet says" definition wrapped in a plain-English gloss, a
+  bouncing-ball worked example and a quiz. Only the quoted definitions are
+  the teacher's; the rest is somebody's explanation of them, and whether the
+  bouncing-ball experiment is the class's own or an illustration written to
+  carry the examples is not known here. So the cards use the quoted
+  definitions and nothing else. The *say it* respellings are the document's
+  rather than the sheet's, which is why they sit on `syllables`, where being
+  slightly differently divided costs nothing — unlike an answer.
 
 - **An answer that is a symbol is drilled by card, not typed.** One recall
   answer is the reaction arrow. Asking a twelve-year-old to type `→` is
@@ -1035,6 +1061,86 @@ box and one control, and the state label follows rather than leads.
   three points of margin on the threshold and a check that would have failed
   for no reason one morning. Five frames over a second and a half holds
   0.75–0.82 against a liquid's steady 0.27.
+
+### The perfume experiment
+
+`Diffusion.astro` and `diffusion.ts`. His book records the experiment and
+what it showed — the further the smell travelled, the weaker it became — and
+separately that the hot beaker spread faster than the cold one. Both are
+findings about something invisible, written down after the fact, and neither
+says why. The why is the topic.
+
+- **Nothing pushes the particles, and this is the whole of it.** Give every
+  particle a small rightward drift and the picture looks *entirely correct*:
+  a cloud leaves the bottle and crosses the room. What it teaches is the
+  misconception the topic turns on — that particles travel towards empty
+  space, as though they knew it was there. They do not. Each one wanders at
+  random and the cloud spreads only because a crowded place has more
+  particles able to leave it than an empty place has to send back. The
+  spreading is a consequence of counting, and `step()` has no term that
+  knows which way is right.
+
+  So the check opens the bottle in the **middle** of the room, where an
+  unbiased walk has to grow both ways equally. A drift term passes every
+  other assertion on the figure and fails that one.
+
+- **The statistic was chosen by measurement, twice.** Comparing the left and
+  right band counts was the obvious test and is too coarse: five clean runs
+  gave skews of 2, 0, 0, 2 and 14 out of eighty, which leaves no gap between
+  noise and a bug. The centroid of the lit pixels averages all eighty, and
+  six clean runs of the shipped statistic peaked at 0.050 while the
+  *weakest* planted drift — a sixteenth of one that is obvious by eye — sat
+  at 0.181 or more. The threshold is 0.10, with the margins written in the
+  check. Eighty particles is what sets that floor, so a tighter threshold
+  needs more particles, not a smaller number.
+
+- **The check was passing by luck before it was passing.** It inherited a
+  390px viewport from the stop-row check, and at 390 the room is a third as
+  wide: the cloud fills it almost at once and the centroid sits near the
+  middle whatever is pushing the particles. Run there, the drift check
+  passed against a planted drift it had been written to catch. It pins the
+  viewport to 1280 now, and every number in it was measured there. A check
+  that inherits its conditions from the check before it is a check whose
+  conditions nobody chose.
+
+- **The speeds were wrong twice, in opposite directions.** The first set was
+  far slower and the physics was already right: at hot, after twenty-four
+  seconds, exactly one particle in eighty had reached the far third. Real
+  diffusion across a room is that slow, so nothing was wrong except that
+  nobody would watch it. The correction overshot — hot then evened out in
+  five seconds and the one thing the figure is for, the far side being
+  weakest while it spreads, was on screen for four. They are timed against
+  that **window** rather than against how fast the cloud moves: about 10 s
+  to even out on hot, 22 on warm, 49 on cold, going as roughly 70/v².
+
+- **Eighty particles, where the states model has thirty.** The two count
+  different things. There, each particle is an object you follow through a
+  change of state. Here nothing happens to any individual particle at all —
+  the subject is the distribution, and a distribution of thirty is mostly
+  noise: in thirds, one particle crossing a line moves the reading ten per
+  cent.
+
+- **It borrows the states model's furniture** — card, head, caption, a row
+  of stops — rather than growing a parallel set that would drift by the
+  second change. The canvas is the one real difference and it is deliberate:
+  the states model is capped at 26rem because a liquid needs depth to read
+  as a liquid, and this runs the full column because the subject is a
+  distance being crossed. Same decision, opposite answer.
+
+- **The release button shipped as the browser's default grey one**, and that
+  is this file's `.exbtn` lesson happening a second time. It carries
+  `.exbtn` in the markup, but every rule for `.exbtn` in `house.css` is
+  written under `.exercise` or `.recall`, and this figure is neither — so it
+  matched nothing and fell through. The DOM was perfect, nothing threw, and
+  the light theme nearly hides it. **It was found by looking at a
+  screenshot**, which is the third time that has been the thing that found
+  it. The check now asserts the computed background against `--accent`,
+  proved against the bug; "is anything painted?" would not have fired,
+  because a browser default is something painted.
+
+- **It holds still until the bottle is opened.** That is the honest way to
+  meet `prefers-reduced-motion` for a figure whose entire subject is
+  movement: nothing moves until a reader asks it to.
 
 ## House rules for content
 

@@ -1,0 +1,77 @@
+---
+/**
+ * The perfume experiment, as particles rather than as a conclusion.
+ *
+ * His book records the experiment and what it showed — the further the smell
+ * travelled, the weaker it became — and separately that hot spreads faster
+ * than cold. Both are findings about a thing you cannot see, written down
+ * after the fact, and neither says *why*.
+ *
+ * The why is the whole of the topic and it is counter-intuitive: no particle
+ * is going anywhere in particular. Each one wanders at random, and the cloud
+ * spreads only because a crowded place has more particles able to leave it
+ * than an empty place has to send back. `diffusion.ts` has no term that
+ * knows where the empty space is, deliberately, and the check proves it by
+ * opening the bottle in the middle of the room and requiring the cloud to
+ * grow both ways equally.
+ *
+ * The room is wide, where the states model's container is a narrow beaker.
+ * That is the same decision made twice in opposite directions and for the
+ * same reason: there, the picture is of a liquid pooling, which needs depth;
+ * here it is of something crossing a distance, which needs the distance.
+ *
+ * It holds still until the bottle is opened, so it is not motion a reader
+ * has to opt out of — which is the honest way to meet `prefers-reduced-motion`
+ * for a figure whose entire subject is movement.
+ */
+interface Props {
+  /** Where the bottle sits across the room. The check moves it to the middle. */
+  at?: number;
+}
+const { at = 0.06 } = Astro.props;
+---
+<figure class="diffuse" data-at={at}>
+  <figcaption class="diffhead">
+    <span class="diffname" data-phase>Bottle closed</span>
+    <span class="difftime" data-clock>0&nbsp;s</span>
+  </figcaption>
+
+  <canvas data-canvas width="640" height="200" role="img"
+          aria-label="A room seen from the side, divided into three. Perfume
+                      particles start together at one end and, moving at
+                      random, gradually spread out until they fill it."></canvas>
+
+  {/*
+    The reading, by third, under the picture it describes. His conclusion —
+    the further it travelled the weaker it got — is a comparison between
+    places, so the figure has to show more than one place at once. A single
+    "strength" number could not say it.
+  */}
+  <ul class="diffbands">
+    <li class="diffband">
+      <span class="diffbandname">By the bottle</span>
+      <span class="diffbar"><i data-bar></i></span>
+      <span class="diffcount" data-count="0">0%</span>
+    </li>
+    <li class="diffband">
+      <span class="diffbandname">Middle of the room</span>
+      <span class="diffbar"><i data-bar></i></span>
+      <span class="diffcount" data-count="0">0%</span>
+    </li>
+    <li class="diffband">
+      <span class="diffbandname">Far side</span>
+      <span class="diffbar"><i data-bar></i></span>
+      <span class="diffcount" data-count="0">0%</span>
+    </li>
+  </ul>
+
+  <p class="diffsays" data-says></p>
+
+  <div class="diffrow" role="group" aria-label="Temperature of the room">
+    <button type="button" class="diffstop" data-temp="cold">Cold</button>
+    <button type="button" class="diffstop" data-temp="warm">Warm</button>
+    <button type="button" class="diffstop" data-temp="hot">Hot</button>
+  </div>
+
+  <button type="button" class="exbtn diffgo" data-release>Open the bottle</button>
+</figure>

@@ -2967,6 +2967,333 @@ with sync_playwright() as pw:
                              f"condense, and which one is true depends on which "
                              f"way you are going")
 
+        # --- diffusion: the perfume experiment ----------------------------
+        #
+        # The claim the figure exists to make is that *nothing pushes the
+        # particles*. A rightward drift term produces a picture that looks
+        # entirely correct — a cloud leaving the bottle and crossing the room
+        # — while teaching the exact misconception the topic turns on, that
+        # particles travel towards empty space as though they knew it was
+        # there. Nothing about it looks wrong, so it has to be measured.
+        #
+        # It is measured by opening the bottle in the *middle* of the room,
+        # where an unbiased walk must grow both ways by the same amount. The
+        # statistic is the centroid of the lit pixels rather than the band
+        # counts, and that was chosen by measurement, not taste: with the
+        # bands, five clean runs gave skews of 2, 0, 0, 2 and 14 out of
+        # eighty, which leaves no room between noise and a bug. The centroid
+        # averages all eighty particles, and six clean runs held within 0.028
+        # of the middle while the *subtlest* drift tried — a sixteenth of the
+        # one that first shipped — moved it 0.182. The threshold sits between
+        # those with room on both sides, and was proved against three
+        # strengths of planted drift.
+        CENTROID = """() => {
+          const c = document.querySelector('.diffuse canvas');
+          if (!c) return null;
+          const x = c.getContext('2d');
+          const d = x.getImageData(0, 0, c.width, c.height).data;
+          const W = c.width, H = c.height, I = 8;
+          let sum = 0, n = 0, b = [0, 0, 0];
+          for (let yy = I; yy < H - I; yy++) {
+            let run = 0;
+            for (let xx = I; xx < W - I; xx++) {
+              // A run of lit pixels, so the 1px dashed thirds lines and the
+              // border are not counted as particles. The probe being wrong
+              // before the physics is a thing that has already happened here.
+              if (d[(yy * W + xx) * 4 + 3] > 160) {
+                run++;
+                if (run >= 3) { sum += xx; n++; b[Math.min(2, Math.floor(xx / (W / 3)))]++; }
+              } else run = 0;
+            }
+          }
+          return n ? { mid: sum / n / W, bands: b.map((v) => v / n) } : null;
+        }"""
+        READOUT = """() => {
+          const f = document.querySelector('.diffuse');
+          if (!f) return null;
+          return {
+            phase: f.querySelector('[data-phase]').textContent.trim(),
+            secs: Number(f.querySelector('[data-clock]').textContent.split(' ')[0]),
+            counts: [...f.querySelectorAll('[data-count]')].map((e) => Number(e.dataset.count)),
+            shown: [...f.querySelectorAll('[data-count]')].map((e) => e.textContent.trim()),
+            go: f.querySelector('[data-release]').textContent.trim(),
+          };
+        }"""
+
+        # At the width the room is a room. This block inherits whatever
+        # viewport the stop-row check left behind, which is 390 — and at 390
+        # the canvas is a third as wide, so the cloud fills it almost at once
+        # and the centroid sits near the middle whatever is pushing the
+        # particles. The drift check ran there first and passed against a
+        # planted drift it had been written to catch: the room was too small
+        # for a bias to show. Every number below was measured at 1280.
+        diff_vp = page.viewport_size
+        page.set_viewport_size({"width": 1280, "height": 900})
+        page.goto(f"{ROOT}/science/year-7/diffusion/")
+        page.wait_for_timeout(400)
+        shut = page.evaluate(READOUT)
+        if shut is None:
+            fails.append("no diffusion figure on the diffusion page — the "
+                         "perfume experiment is the one thing on it a diagram "
+                         "cannot show")
+        else:
+            N_P = sum(shut["counts"])
+            # Closed: all of it in one place, which is what "a high
+            # concentration" means and what the spreading is measured against.
+            if shut["counts"][0] != N_P or N_P == 0:
+                fails.append(f"the unopened bottle reads {shut['counts']} — all "
+                             f"the perfume has to start in one place or there is "
+                             f"no high concentration to spread from")
+            notes.append(f"diffusion: closed {shut['counts']} ({shut['phase']})")
+
+            def read_at(secs: float) -> dict:
+                """Wait for the figure's own clock, not for wall time."""
+                for _ in range(400):
+                    r = page.evaluate(READOUT)
+                    if r["secs"] >= secs:
+                        return r
+                    page.wait_for_timeout(150)
+                return page.evaluate(READOUT)
+
+            # Hot against cold, which is a card on this page. Same elapsed
+            # time on each, so the only difference is the temperature.
+            reach = {}
+            for temp in ("hot", "cold"):
+                page.goto(f"{ROOT}/science/year-7/diffusion/")
+                page.wait_for_timeout(300)
+                page.click(f".diffuse [data-temp='{temp}']")
+                page.click(".diffuse [data-release]")
+                at10 = read_at(10)
+                reach[temp] = at10["counts"]
+            notes.append(f"diffusion at 10 s: hot {reach['hot']}, cold {reach['cold']}")
+            if reach["hot"][2] <= reach["cold"][2]:
+                fails.append(f"after ten seconds the far side reads {reach['hot'][2]} "
+                             f"on hot and {reach['cold'][2]} on cold — hot has to "
+                             f"spread faster, which is what the beakers card says")
+
+            # His conclusion, as a measurement: while it is spreading, the far
+            # side is the weakest. Sampled rather than taken once, because the
+            # ordering has to hold over the window and not at one lucky moment.
+            # Warm rather than cold: on cold at this width the far side is
+            # still empty when the sampling window closes, and a run with one
+            # usable sample is a check that passes because it looked at
+            # nothing. Measured — cold gave 1 usable sample, warm gives a
+            # dozen.
+            page.goto(f"{ROOT}/science/year-7/diffusion/")
+            page.wait_for_timeout(300)
+            page.click(".diffuse [data-temp='warm']")
+            page.click(".diffuse [data-release]")
+            ordered = 0
+            seen = 0
+            for _ in range(22):
+                page.wait_for_timeout(800)
+                r = page.evaluate(READOUT)
+                near, mid, far = r["counts"]
+                if far > 0:
+                    seen += 1
+                    if near >= mid >= far:
+                        ordered += 1
+            notes.append(f"diffusion: near>=middle>=far on {ordered} of {seen} samples")
+            if seen < 6:
+                fails.append(f"only {seen} samples had anything at the far side, so "
+                             f"the check cannot say whether it weakens with "
+                             f"distance — it would be passing vacuously")
+            elif ordered < seen * 0.7:
+                fails.append(f"while spreading, near>=middle>=far held on only "
+                             f"{ordered} of {seen} samples — his conclusion is that "
+                             f"the further it travelled the weaker it got")
+
+            # The readout has to describe the picture. A figure whose bars and
+            # counts were computed from anything but the particles on screen
+            # would look perfect and say whatever it liked.
+            #
+            # Compared a few seconds after a fresh release, while the cloud is
+            # still bunched at one end, because that is when the two can
+            # disagree loudly. Taken at the end of the spreading run instead,
+            # the distribution is nearly even and a readout reporting the
+            # bands in *reverse* differed from the picture by 0.12 — which
+            # slipped under the threshold and passed. Measure where the
+            # signal is.
+            page.goto(f"{ROOT}/science/year-7/diffusion/")
+            page.wait_for_timeout(300)
+            page.click(".diffuse [data-temp='warm']")
+            page.click(".diffuse [data-release]")
+            page.wait_for_timeout(3000)
+            scan = page.evaluate(CENTROID)
+            r = page.evaluate(READOUT)
+            if scan is None:
+                fails.append("nothing is drawn on the diffusion canvas")
+            else:
+                tot = sum(r["counts"]) or 1
+                drift_px = max(abs(scan["bands"][i] - r["counts"][i] / tot)
+                               for i in range(3))
+                notes.append("diffusion: canvas "
+                             + str([round(v, 2) for v in scan["bands"]])
+                             + f" vs readout {[round(c / tot, 2) for c in r['counts']]}")
+                # 0.10. Clean runs differ by 0.01 to 0.03, because the canvas
+                # counts a particle straddling a boundary on both sides while
+                # the readout counts its centre once. A reversed readout
+                # measured here differs by about 0.8.
+                if drift_px > 0.10:
+                    fails.append(f"the bars disagree with the picture by "
+                                 f"{drift_px:.2f} — the readout is not being "
+                                 f"computed from the particles on screen")
+
+            # Put it back: the figure has to be re-runnable, or a reader gets
+            # one go at the one thing on the page that moves.
+            page.click(".diffuse [data-release]")
+            page.wait_for_timeout(300)
+            back = page.evaluate(READOUT)
+            if back["counts"][0] != sum(back["counts"]):
+                fails.append(f"putting the perfume back leaves it at "
+                             f"{back['counts']} — it has to return to the bottle")
+
+            # --- the drift test ------------------------------------------
+            def middle(route) -> None:
+                got = route.fetch()
+                route.fulfill(response=got,
+                              body=got.text().replace('data-at="0.06"', 'data-at="0.5"'))
+
+            page.route("**/diffusion/", middle)
+            try:
+                page.goto(f"{ROOT}/science/year-7/diffusion/")
+                page.wait_for_timeout(300)
+                if page.get_attribute(".diffuse", "data-at") != "0.5":
+                    fails.append("could not move the bottle to the middle of the "
+                                 "room, so the drift check did not run")
+                else:
+                    page.click(".diffuse [data-temp='hot']")
+                    page.click(".diffuse [data-release]")
+                    # Measured late and over a long window, both for the same
+                    # reason: early on the cloud is still a blob whose own
+                    # centre wanders, and the median of thirty samples across
+                    # twelve seconds is what pulls the clean case onto the
+                    # middle. Sampled on the figure's own clock rather than on
+                    # wall time, so a slow machine measures the same instant.
+                    def clock() -> float:
+                        return page.evaluate(
+                            "() => Number(document.querySelector("
+                            "'.diffuse [data-clock]').textContent.split(' ')[0])")
+                    mids = []
+                    for _ in range(200):
+                        if clock() >= 14:
+                            break
+                        page.wait_for_timeout(250)
+                    for _ in range(60):
+                        if clock() >= 26:
+                            break
+                        page.wait_for_timeout(400)
+                        got = page.evaluate(CENTROID)
+                        if got:
+                            mids.append(got["mid"])
+                    off = abs(statistics.median(mids) - 0.5) if mids else None
+                    notes.append(f"diffusion: released in the middle, centroid "
+                                 f"{statistics.median(mids):.3f} of the width"
+                                 if mids else "diffusion: centroid unreadable")
+                    if off is None:
+                        fails.append("could not measure the cloud, so the drift "
+                                     "check did not run")
+                    # 0.10, with the margins measured rather than guessed:
+                    # six clean runs of this exact statistic peaked at 0.050,
+                    # and the weakest planted drift — a sixteenth of the one
+                    # that is obvious by eye — sat at 0.181 or more in every
+                    # window from eight seconds on. Two times clear on one
+                    # side and nearly two on the other. Eighty particles is
+                    # what sets that floor, so a tighter threshold needs more
+                    # particles, not a smaller number here.
+                    elif off > 0.10:
+                        fails.append(f"released in the middle of the room the cloud "
+                                     f"sits {off:.3f} off centre — something is "
+                                     f"pushing the particles one way, which teaches "
+                                     f"that they travel towards empty space")
+            finally:
+                page.unroute("**/diffusion/")
+
+            # The release button is the only way into the figure, and it
+            # shipped as the browser's default grey one: it carries `.exbtn`,
+            # but every rule for `.exbtn` in `house.css` is written under
+            # `.exercise` or `.recall`, so it matched nothing. The DOM was
+            # perfect and the light theme almost hides it. Assert the computed
+            # colour against the token, which is what this file already does
+            # for the exercise buttons, rather than asking whether anything is
+            # painted — a browser default is something painted.
+            paint = page.evaluate("""() => {
+              const b = document.querySelector('.diffuse [data-release]');
+              if (!b) return null;
+              const cs = getComputedStyle(b);
+              const want = getComputedStyle(document.documentElement)
+                             .getPropertyValue('--accent').trim();
+              const probe = document.createElement('span');
+              probe.style.color = want;
+              document.body.appendChild(probe);
+              const accent = getComputedStyle(probe).color;
+              probe.remove();
+              return {bg: cs.backgroundColor, accent, fs: cs.fontSize,
+                      radius: cs.borderRadius};
+            }""")
+            if paint is None:
+                fails.append("no release button on the perfume figure")
+            else:
+                notes.append(f"diffusion button: {paint['bg']} against accent "
+                             f"{paint['accent']}")
+                if paint["bg"] != paint["accent"]:
+                    fails.append(f"the release button is {paint['bg']}, not the "
+                                 f"accent {paint['accent']} — it is falling "
+                                 f"through to the browser's default button")
+
+        # The figure belongs to diffusion alone. A particle model that turned
+        # up under dissolving would be illustrating the wrong thing entirely.
+        stray = []
+        for slug in ("dissolving", "chemical-changes", "conservation-of-mass",
+                     "word-equations", "science-skills"):
+            page.goto(f"{ROOT}/science/year-7/{slug}/")
+            if page.locator(".diffuse").count():
+                stray.append(slug)
+        if stray:
+            fails.append(f"the perfume figure is also on {', '.join(stray)} — it "
+                         f"illustrates diffusion and nothing else")
+
+        # It has to survive a phone as well, where the room is narrow: the
+        # controls on one line, the canvas with a real box, and the figure
+        # inside the window rather than spilling out of it.
+        page.set_viewport_size({"width": 390, "height": 900})
+        page.goto(f"{ROOT}/science/year-7/diffusion/")
+        page.wait_for_timeout(400)
+        narrow_fig = page.evaluate("""() => {
+          const f = document.querySelector('.diffuse');
+          if (!f) return null;
+          const c = f.querySelector('canvas').getBoundingClientRect();
+          const stops = [...f.querySelectorAll('.diffstop')].map(
+            (e) => { const r = e.getBoundingClientRect();
+                     return {t: Math.round(r.top), w: Math.round(r.width),
+                             sw: e.scrollWidth, cw: Math.round(r.width)}; });
+          return {cw: Math.round(c.width), ch: Math.round(c.height),
+                  right: Math.round(c.right), stops};
+        }""")
+        if narrow_fig is None:
+            fails.append("the perfume figure is missing at 390px")
+        else:
+            notes.append(f"diffusion at 390: canvas {narrow_fig['cw']}x"
+                         f"{narrow_fig['ch']}, stops "
+                         f"{[s['w'] for s in narrow_fig['stops']]}")
+            if narrow_fig["cw"] < 200 or narrow_fig["ch"] < 100:
+                fails.append(f"at 390px the room is {narrow_fig['cw']}x"
+                             f"{narrow_fig['ch']} — too small to show anything "
+                             f"crossing it")
+            if narrow_fig["right"] > 391:
+                fails.append(f"at 390px the room runs to {narrow_fig['right']}px, "
+                             f"off the side of the window")
+            tops = {s["t"] for s in narrow_fig["stops"]}
+            if len(tops) != 1:
+                fails.append(f"at 390px the three temperature buttons wrap onto "
+                             f"{len(tops)} lines — cold, warm and hot are a scale "
+                             f"and have to read as one")
+            clipped = [s for s in narrow_fig["stops"] if s["sw"] > s["cw"] + 1]
+            if clipped:
+                fails.append(f"at 390px {len(clipped)} temperature button(s) are "
+                             f"clipped")
+        page.set_viewport_size(diff_vp)
+
     except Exception as crash:
         # The deepest frame is inside Playwright and says nothing useful. The
         # deepest frame in *this* file is the step that actually broke.

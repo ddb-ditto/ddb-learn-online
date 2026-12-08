@@ -2856,7 +2856,7 @@ with sync_playwright() as pw:
             if at["liquid"]["top"] <= at["solid"]["top"]:
                 fails.append("the liquid does not pool below the solid it came from")
             if at["liquid"]["upper"] > 0.05:
-                fails.append(f"the liquid has {at['Liquid']['upper']:.0%} of itself in "
+                fails.append(f"the liquid has {at['liquid']['upper']:.0%} of itself in "
                              f"the top half — that is a gas")
             if at["gas"]["fill"] < 0.9 or at["gas"]["upper"] < 0.15:
                 fails.append("the gas does not fill the container")
@@ -2868,8 +2868,8 @@ with sync_playwright() as pw:
             # liquid's numbers to two decimal places, held for 24 seconds.
             if at["boil"]["fill"] - at["liquid"]["fill"] < 0.25:
                 fails.append(
-                    f"boiling fills {at['Boiling']['fill']:.2f} of the container "
-                    f"and the liquid fills {at['Liquid']['fill']:.2f} — boiling "
+                    f"boiling fills {at['boil']['fill']:.2f} of the container "
+                    f"and the liquid fills {at['liquid']['fill']:.2f} — boiling "
                     f"looks exactly like not boiling")
 
             # And both plateaus carry two colours, because half of each has

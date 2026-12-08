@@ -377,6 +377,27 @@ const scienceTopics = defineCollection({
       also: z.array(z.string()).default([]),
       /** An answer that is a symbol, not a word: drilled by card, not typed. */
       symbol: z.boolean().default(false),
+      /**
+       * A criterion for *presenting* work rather than something to recall:
+       * on the flashcards, out of the typing drill.
+       *
+       * The results-table criteria and the graph scoring grid are printed
+       * sheets stuck in his book, and they are grids his own work is marked
+       * against when he draws a table or a graph. The teacher's revision
+       * line asks for "presenting results and graph **reading**" — so the
+       * axes, the linear scales and the line of best fit are reading and
+       * stay in the drill, while *fill two-thirds of the space*, *title
+       * underlined*, *plot to within one small square* and *draw it with a
+       * pencil and ruler* are instructions for producing a page. They are
+       * worth keeping — they are what he is marked on in a write-up — and
+       * they are not worth seven text boxes in a recall test.
+       *
+       * The second reason is size. Science skills and word equations were 33
+       * and 31 cards where the other five topics are 5 to 12, and every card
+       * was also in the typing drill. He was reported to be struggling with
+       * exactly those two.
+       */
+      cardonly: z.boolean().default(false),
     })).min(1),
   }),
 });

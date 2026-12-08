@@ -29,8 +29,13 @@ const cards = d.recall.map((r) => ({
   ...(r.syllables ? { s: r.syllables } : {}),
 }));
 
-/** Everything that can honestly be typed: a symbol cannot. */
-const typed = d.recall.filter((r) => !r.symbol);
+/**
+ * Everything worth typing. A symbol cannot honestly be typed, and a
+ * criterion for laying out a table or a graph is something he is marked on
+ * when he draws one rather than something a recall test asks — both stay on
+ * the flashcards above and out of the drill below.
+ */
+const typed = d.recall.filter((r) => !r.symbol && !r.cardonly);
 ---
 <Base
   title={`${d.title} — Year 7 Science`}

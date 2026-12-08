@@ -2692,6 +2692,62 @@ with sync_playwright() as pw:
                              f"was marked {got[:40]!r} — both spellings are "
                              f"declared correct and only one is accepted")
 
+        # --- flashcard-only cards ----------------------------------------
+        #
+        # Two kinds of card are on the flashcards and out of the typing
+        # drill: an answer that is a symbol, which cannot honestly be typed,
+        # and a criterion for laying out a table or a graph, which is what
+        # his work is marked against when he draws one rather than something
+        # a recall test asks. The teacher's line says "presenting results and
+        # graph *reading*", and six of the eight graph cards were drilling
+        # graph *drawing*.
+        #
+        # Both halves have to hold, and the obvious bug breaks only one of
+        # them: a filter that drops the card from the drill *and* from the
+        # cards takes the material away altogether, which looks like a
+        # tidier page and is a loss. So this asserts the card is present
+        # above and absent below, by question text, for every topic.
+        kept = dropped = 0
+        for tf in sorted((REPO / "src/data/science/topics").glob("*.json")):
+            topic = json.loads(tf.read_text(encoding="utf-8"))
+            out = [r for r in topic["recall"]
+                   if r.get("symbol") or r.get("cardonly")]
+            if not out:
+                continue
+            page.goto(f"{ROOT}/science/year-7/{topic['slug']}/")
+            seen = page.evaluate("""() => ({
+              cards: JSON.parse(document.querySelector('#cards-data').textContent)
+                       .map((c) => c.f),
+              drill: [...document.querySelectorAll('[data-recall] .rq')]
+                       .map((e) => e.textContent.trim()),
+            })""")
+            for r in out:
+                why = "a symbol" if r.get("symbol") else "a presentation criterion"
+                if r["q"] not in seen["cards"]:
+                    fails.append(f"{topic['slug']}: {r['q'][:50]!r} is {why} and has "
+                                 f"gone from the flashcards too — it belongs on a "
+                                 f"card, it just does not belong in the drill")
+                else:
+                    kept += 1
+                if r["q"] in seen["drill"]:
+                    fails.append(f"{topic['slug']}: {r['q'][:50]!r} is {why} and is "
+                                 f"still in the typing drill")
+                else:
+                    dropped += 1
+            # And the drill holds everything else, so the flag cannot quietly
+            # swallow a card nobody meant to exclude.
+            want_drill = [r["q"] for r in topic["recall"]
+                          if not (r.get("symbol") or r.get("cardonly"))]
+            if seen["drill"] != want_drill:
+                fails.append(f"{topic['slug']}: the typing drill has "
+                             f"{len(seen['drill'])} questions, expected "
+                             f"{len(want_drill)}")
+            notes.append(f"{topic['slug']}: {len(topic['recall'])} cards, "
+                         f"{len(seen['drill'])} typed, {len(out)} card-only")
+        if kept == 0 or dropped == 0:
+            fails.append("no flashcard-only cards were found at all, so this "
+                         "check is passing vacuously")
+
         # --- the teacher's revision list ---------------------------------
         #
         # It is the one thing in this section that cannot be worked out from
@@ -3083,25 +3139,42 @@ with sync_playwright() as pw:
             page.wait_for_timeout(300)
             page.click(".diffuse [data-temp='warm']")
             page.click(".diffuse [data-release]")
-            ordered = 0
-            seen = 0
+            # His conclusion is about the two ends — the further the smell
+            # travelled, the weaker it got — and that is what is asserted.
+            # The full chain near >= middle >= far was asserted first and is
+            # flaky: measured over four runs it held 59 times in 61 while
+            # near >= far held 61 in 61, because the middle band crosses the
+            # near one as the cloud passes through. A run came back 10 of 15
+            # and failed a correct build, which is the defect this file
+            # warns about rather than a finding. The chain is still counted
+            # and reported, because a drop in it is worth seeing; it is the
+            # ends that fail the run.
+            #
+            # Samples are only taken while the figure says it is still
+            # spreading. Once the counts have evened out there is no high and
+            # low left and the ordering is noise, so counting there would
+            # measure nothing and fail at random.
+            ends = chain = seen = 0
             for _ in range(22):
                 page.wait_for_timeout(800)
                 r = page.evaluate(READOUT)
                 near, mid, far = r["counts"]
-                if far > 0:
+                if far > 0 and r["phase"] != "Spread evenly":
                     seen += 1
-                    if near >= mid >= far:
-                        ordered += 1
-            notes.append(f"diffusion: near>=middle>=far on {ordered} of {seen} samples")
+                    ends += near >= far
+                    chain += near >= mid >= far
+            notes.append(f"diffusion: near>=far on {ends} of {seen} samples "
+                         f"while spreading ({chain} held the full chain)")
             if seen < 6:
-                fails.append(f"only {seen} samples had anything at the far side, so "
-                             f"the check cannot say whether it weakens with "
-                             f"distance — it would be passing vacuously")
-            elif ordered < seen * 0.7:
-                fails.append(f"while spreading, near>=middle>=far held on only "
-                             f"{ordered} of {seen} samples — his conclusion is that "
-                             f"the further it travelled the weaker it got")
+                fails.append(f"only {seen} samples caught it spreading with "
+                             f"anything at the far side, so the check cannot say "
+                             f"whether it weakens with distance — it would be "
+                             f"passing vacuously")
+            elif ends < seen * 0.9:
+                fails.append(f"while spreading, the far side was weaker than the "
+                             f"near side on only {ends} of {seen} samples — his "
+                             f"conclusion is that the further it travelled the "
+                             f"weaker it got")
 
             # The readout has to describe the picture. A figure whose bars and
             # counts were computed from anything but the particles on screen

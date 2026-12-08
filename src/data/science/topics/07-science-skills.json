@@ -34,20 +34,20 @@
 
     { "q": "Which variable goes in the left-hand column of a results table?", "a": "Independent", "also": ["The independent variable", "Independent variable"] },
     { "q": "What is the independent variable?", "a": "What we are changing", "also": ["The one we change", "What is changed"] },
-    { "q": "Which variable goes in the right-hand columns?", "a": "Dependent", "also": ["The dependent variable", "Dependent variable"] },
-    { "q": "Where does the mean average column go?", "a": "On the right of the repeat readings", "also": ["On the right", "Right-hand side"] },
-    { "q": "What must every column in your table have?", "a": "A suitable heading", "also": ["Suitable heading", "A heading", "Heading"] },
+    { "q": "Which variable goes in the right-hand columns?", "a": "Dependent", "also": ["The dependent variable", "Dependent variable"], "cardonly": true },
+    { "q": "Where does the mean average column go?", "a": "On the right of the repeat readings", "also": ["On the right", "Right-hand side"], "cardonly": true },
+    { "q": "What must every column in your table have?", "a": "A suitable heading", "also": ["Suitable heading", "A heading", "Heading"], "cardonly": true },
     { "q": "What must you add to the dependent and independent column headers?", "a": "Units" },
     { "q": "All data, including averages, must be recorded to the same what?", "a": "Level of precision", "also": ["Precision"] },
-    { "q": "What do you draw a results table with?", "a": "A pencil and ruler", "also": ["Pencil and ruler", "A ruler and pencil"] },
+    { "q": "What do you draw a results table with?", "a": "A pencil and ruler", "also": ["Pencil and ruler", "A ruler and pencil"], "cardonly": true },
 
     { "q": "Which axis does the independent variable go along?", "a": "x", "also": ["X", "x axis", "The x axis"] },
     { "q": "Which axis does the dependent variable go up?", "a": "y", "also": ["Y", "y axis", "The y axis"] },
-    { "q": "A graph should fill at least how much of the space available? Give the fraction.", "a": "2/3", "also": ["two thirds", "Two thirds", "⅔"] },
+    { "q": "A graph should fill at least how much of the space available? Give the fraction.", "a": "2/3", "also": ["two thirds", "Two thirds", "⅔"], "cardonly": true },
     { "q": "The numbers along the scales must have the same jump in value. What word describes that?", "a": "Linear", "syllables": "lin-e-ar" },
     { "q": "As well as being labelled, what must be shown for each axis?", "a": "Units", "also": ["The units"] },
-    { "q": "A graph title must be appropriate and what else?", "a": "Underlined" },
-    { "q": "Points must be plotted accurately to within how many small squares?", "a": "1", "also": ["One", "+/- 1", "1 small square"] },
+    { "q": "A graph title must be appropriate and what else?", "a": "Underlined", "cardonly": true },
+    { "q": "Points must be plotted accurately to within how many small squares?", "a": "1", "also": ["One", "+/- 1", "1 small square"], "cardonly": true },
     { "q": "A line of best fit is a single fine line. It is a straight line or a what?", "a": "Curve", "also": ["A curve"] }
   ]
 }

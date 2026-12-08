@@ -885,6 +885,46 @@ itself, in two parts. `src/data/science/` holds it.
   asking about his keyboard, so `symbol: true` keeps it on the flashcards and
   out of the typing drill, and the drill has nine of the ten.
 
+- **So is a criterion for presenting work.** `cardonly: true`, the same
+  mechanism for a different reason, and it came from the parent reporting
+  that he was struggling with word equations and science skills — asking
+  whether too much had gone in that he would not be tested on, and naming
+  *what column a certain thing goes in* as the example. He was right.
+
+  Set the 33 science-skills cards against the teacher's own line — *method,
+  fair test, presenting results and graph **reading*** — and the key words
+  and the method are squarely on it, while six of the eight graph cards were
+  drilling graph **drawing**. They come from a scoring grid stuck in his
+  book, which marks a graph he produces: *fill two-thirds of the space*,
+  *title underlined*, *plot to within one small square*. The axes, the
+  linear scales and the line of best fit are reading, and stay. Same with
+  the table: *what do you draw it with — a pencil and ruler* is an
+  instruction for producing a page, not knowledge.
+
+  Seven cards carry the flag, and the typing drill went from 33 to 26.
+  **Nothing was deleted**, which was the decision: they are his teacher's
+  printed marking grid and they matter when he writes up a practical, so
+  they stay on the flashcards he can flick through. A cut that removed them
+  altogether would have looked like a tidier page and been a loss.
+
+  There is a deliberate asymmetry worth not tidying away. *Which variable
+  goes in the left-hand column* stays in the drill and *which goes in the
+  right-hand columns* does not, although they are a pair. The left-hand one
+  is what his own facts state and it reinforces *independent = what we
+  change*; its mirror adds nothing the key words have not already drilled
+  three times.
+
+  The size problem underneath it is separate and still half-solved. Science
+  skills and word equations are 33 and 31 cards where the other five topics
+  are 5 to 12. Word equations needs grouping rather than cutting — thirteen
+  of its cards are thirteen instances of one rule, so a reader who knows the
+  rule can do all thirteen — and that has not been done.
+
+  `check_site.py` asserts both halves, because the obvious bug breaks only
+  one: the card has to be **present** on the flashcards and **absent** from
+  the drill. Proved against both — a filter that ignores the flag, and one
+  that drops the card from the cards as well.
+
 - **One of the sheet's own cells disagrees with itself.** Question 7 asks what
   a solid product from clear liquid reactants is called; the answer column
   says *Precipitate* and the syllable column beside it spells out
@@ -1141,6 +1181,23 @@ says why. The why is the topic.
 - **It holds still until the bottle is opened.** That is the honest way to
   meet `prefers-reduced-motion` for a figure whose entire subject is
   movement: nothing moves until a reader asks it to.
+
+- **Assert the claim the source makes, not the tidier one next to it.** The
+  first version of his conclusion as a check was the full chain, near >=
+  middle >= far. It failed a correct build at 10 samples in 15 — a flaky
+  check, which this file warns about twice already and which had now been
+  written a third time. Measured over four runs, the chain held 59 times in
+  61 and **near >= far held 61 in 61**: the middle band crosses the near one
+  as the cloud passes through it, and nothing is wrong when it does.
+
+  His book says the further the smell travelled the weaker it became, which
+  is a statement about the two ends. That is what fails the run now; the
+  chain is still counted and reported, because a drop in it is worth seeing.
+
+  Samples are also only taken while the figure says it is still spreading.
+  Once the counts have evened out there is no high and no low left, so the
+  ordering is noise and counting it there measures nothing and fails at
+  random.
 
 ## House rules for content
 

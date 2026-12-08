@@ -3064,6 +3064,52 @@ with sync_playwright() as pw:
           }
           return n ? { mid: sum / n / W, bands: b.map((v) => v / n) } : null;
         }"""
+        # Record *every* change of the phase label, not a sample of them.
+        #
+        # The label flickered between "Spread evenly" and "Reached the far
+        # side" and it was reported from use, not found here: polling at
+        # 160 ms caught one reversal in twenty-four seconds while on screen
+        # it was happening per frame. A sampler can always miss a flicker
+        # between two samples; a MutationObserver cannot miss one at all.
+        WATCH_PHASE = """() => {
+          const el = document.querySelector('.diffuse [data-phase]');
+          if (!el) return false;
+          window.__phases = [el.textContent.trim()];
+          new MutationObserver(() => {
+            const t = el.textContent.trim();
+            if (t !== window.__phases[window.__phases.length - 1]) {
+              window.__phases.push(t);
+            }
+          }).observe(el, {childList: true, characterData: true, subtree: true});
+          return true;
+        }"""
+        PHASES = "() => window.__phases || []"
+        # The order they can only ever go in. The far side, once reached,
+        # has been reached; a closed room, once mixed, does not un-mix.
+        PHASE_ORDER = ["Bottle closed", "Spreading",
+                       "Reached the far side", "Spread evenly"]
+
+        def phase_went_backwards(where: str) -> None:
+            seq = page.evaluate(PHASES)
+            if not seq:
+                fails.append(f"diffusion ({where}): the phase watcher recorded "
+                             f"nothing, so the flicker check did not run")
+                return
+            notes.append(f"diffusion ({where}) phases: {' > '.join(seq)}")
+            known = [x for x in seq if x in PHASE_ORDER]
+            if len(known) != len(seq):
+                fails.append(f"diffusion ({where}): unrecognised phase label in "
+                             f"{seq} — the check cannot tell forwards from back")
+                return
+            back = [(a, b_) for a, b_ in zip(known, known[1:])
+                    if PHASE_ORDER.index(b_) < PHASE_ORDER.index(a)]
+            if back:
+                fails.append(f"diffusion ({where}): the label went backwards "
+                             f"{len(back)} time(s) — "
+                             + ", ".join(f"{a!r} to {b_!r}" for a, b_ in back[:2])
+                             + ". It flickers because the phase is read fresh "
+                               "each frame off a threshold the spread sits on")
+
         READOUT = """() => {
           const f = document.querySelector('.diffuse');
           if (!f) return null;
@@ -3138,6 +3184,9 @@ with sync_playwright() as pw:
             page.goto(f"{ROOT}/science/year-7/diffusion/")
             page.wait_for_timeout(300)
             page.click(".diffuse [data-temp='warm']")
+            if not page.evaluate(WATCH_PHASE):
+                fails.append("could not watch the phase label, so the flicker "
+                             "check did not run")
             page.click(".diffuse [data-release]")
             # His conclusion is about the two ends — the further the smell
             # travelled, the weaker it got — and that is what is asserted.
@@ -3165,6 +3214,7 @@ with sync_playwright() as pw:
                     chain += near >= mid >= far
             notes.append(f"diffusion: near>=far on {ends} of {seen} samples "
                          f"while spreading ({chain} held the full chain)")
+            phase_went_backwards("warm, bottle at the left")
             if seen < 6:
                 fails.append(f"only {seen} samples caught it spreading with "
                              f"anything at the far side, so the check cannot say "
@@ -3236,6 +3286,7 @@ with sync_playwright() as pw:
                                  "room, so the drift check did not run")
                 else:
                     page.click(".diffuse [data-temp='hot']")
+                    page.evaluate(WATCH_PHASE)
                     page.click(".diffuse [data-release]")
                     # Measured late and over a long window, both for the same
                     # reason: early on the cloud is still a blob whose own
@@ -3279,6 +3330,10 @@ with sync_playwright() as pw:
                                      f"sits {off:.3f} off centre — something is "
                                      f"pushing the particles one way, which teaches "
                                      f"that they travel towards empty space")
+                    # Free: this run is hot and twenty-six seconds, so it
+                    # reaches "Spread evenly" where the warm one may not, and
+                    # that is the boundary the label flickered on.
+                    phase_went_backwards("hot, run to the end")
             finally:
                 page.unroute("**/diffusion/")
 

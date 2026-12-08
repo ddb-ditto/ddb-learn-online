@@ -1182,6 +1182,30 @@ says why. The why is the topic.
   meet `prefers-reduced-motion` for a figure whose entire subject is
   movement: nothing moves until a reader asks it to.
 
+- **The phase latches, and both halves of it are one-way.** Reported from
+  use: the label flickered between *Spread evenly* and *Reached the far
+  side*. The phase was read fresh every frame off `evened`, which is a
+  threshold on max minus min — and at equilibrium the spread sits *on* that
+  threshold, so one particle wandering across a third line flips the label
+  sixty times a second and takes the whole paragraph of prose underneath
+  with it. The same shape as the `cooling` latch in `states.ts`, where
+  standing still is a change of exactly zero.
+
+  Hysteresis was the other candidate and is the wrong model: it still says a
+  mixed room can come apart again and only makes it rarer. Latching says
+  what is true — the far side, once reached, has been reached, and a closed
+  room, once mixed, does not spontaneously un-mix. A dwell of forty frames
+  before latching *even* stops one lucky frame sticking the label on while
+  the cloud is still visibly bunched, which would be worse than flickering.
+
+  **The instrument is the point of this one.** Polling the label at 160 ms
+  caught one reversal in twenty-four seconds; a `MutationObserver` on the
+  same run caught **twenty-three**, and a second flicker nobody had noticed
+  — *Reached the far side* going back to *Spreading*, from the other
+  threshold. A sampler can always miss a flicker between two samples. The
+  check records every change and asserts the sequence never goes backwards,
+  on two runs that were already happening, so it costs no extra time.
+
 - **Assert the claim the source makes, not the tidier one next to it.** The
   first version of his conclusion as a check was the full chain, near >=
   middle >= far. It failed a correct build at 10 samples in 15 — a flaky

@@ -132,6 +132,34 @@ export function start(fig: HTMLElement): void {
   let t0 = 0;
   let temp = "warm";
   /**
+   * The phase latches, and both halves of it are one-way in the room this
+   * is a picture of: the far side, once reached, has been reached, and a
+   * closed room, once mixed, does not spontaneously un-mix.
+   *
+   * Read fresh each frame instead, they flicker — which was reported from
+   * use as the label jumping between "Spread evenly" and "Reached the far
+   * side". The cause is that `evened` is a threshold on max minus min, and
+   * at equilibrium the spread sits *on* that threshold: one particle
+   * wandering across a third line changes the reading by one and flips the
+   * label, sixty times a second, taking the whole paragraph of prose
+   * underneath with it. The same shape as the `cooling` latch in
+   * `states.ts`, where standing still is a change of exactly zero.
+   *
+   * Hysteresis — a tighter threshold to enter and a looser one to leave —
+   * was the other candidate and is the wrong model: it still says a mixed
+   * room can come apart again, and only makes it rarer. Latching says what
+   * is true.
+   */
+  let reached = false;
+  let settled = false;
+  /**
+   * How many consecutive frames have read as evened out. A latch with no
+   * dwell can be tripped by one lucky frame while the cloud is still
+   * visibly bunched, and then the label is wrong and stuck, which is worse
+   * than flickering. Two thirds of a second at 60fps.
+   */
+  let evenFor = 0;
+  /**
    * Where the bottle is, as a fraction of the width. The page always opens
    * it at the left, which is the experiment; `check_site.py` sets it to 0.5
    * to prove there is no drift, because a cloud released in the middle of
@@ -149,6 +177,9 @@ export function start(fig: HTMLElement): void {
       q.y = Math.min(Math.max(q.y, R), H - R);
       q.vx = 0; q.vy = 0;
     }
+    reached = false;
+    settled = false;
+    evenFor = 0;
   };
 
   const token = (n: string): string =>
@@ -223,9 +254,14 @@ export function start(fig: HTMLElement): void {
     if (clockEl) clockEl.textContent = `${secs.toFixed(0)} s`;
 
     const far = b[2] ?? 0;
+    if (open) {
+      if (!reached && far >= N * 0.04) reached = true;
+      if (reached && evened(b, N)) evenFor++; else evenFor = 0;
+      if (evenFor > 40) settled = true;
+    }
     const phase = !open ? "closed"
-      : far < N * 0.04 ? "spreading"
-        : evened(b, N) ? "even" : "arrived";
+      : settled ? "even"
+        : reached ? "arrived" : "spreading";
     if (phaseEl) {
       phaseEl.textContent = phase === "closed" ? "Bottle closed"
         : phase === "spreading" ? "Spreading"

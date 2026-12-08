@@ -8,150 +8,43 @@
   "facts": [
     "Compounds with two elements end with “-ide”.",
     "That covers a metal joined to a non-metal. Two non-metals usually need “di-” as well — carbon dioxide, sulfur dioxide — and hydrogen with oxygen is simply water.",
+    "Most of these reactions do not happen on their own. What is being done to the chemicals is written after the arrow — heated, burned, left in damp air — because without it nothing happens at all.",
     "The words for the gaps: zinc, copper, copper, magnesium, hydroxide, carbon dioxide, sulfuric, carbonate."
   ],
   "recall": [
-    {
-      "q": "Iron + sulfur →",
-      "a": "Iron sulfide",
-      "also": [
-        "Iron sulphide"
-      ]
-    },
-    {
-      "q": "Iron + oxygen →",
-      "a": "Iron oxide"
-    },
-    {
-      "q": "Magnesium + oxygen →",
-      "a": "Magnesium oxide"
-    },
-    {
-      "q": "Sulfur + oxygen →",
-      "a": "Sulfur dioxide",
-      "also": [
-        "Sulphur dioxide"
-      ]
-    },
-    {
-      "q": "Hydrogen + oxygen →",
-      "a": "Water"
-    },
-    {
-      "q": "Magnesium + sulfur →",
-      "a": "Magnesium sulfide",
-      "also": [
-        "Magnesium sulphide"
-      ]
-    },
-    {
-      "q": "Aluminium + chlorine →",
-      "a": "Aluminium chloride"
-    },
-    {
-      "q": "Hydrogen + iodine →",
-      "a": "Hydrogen iodide"
-    },
-    {
-      "q": "Carbon + oxygen →",
-      "a": "Carbon dioxide"
-    },
-    {
-      "q": "Iron + bromine →",
-      "a": "Iron bromide"
-    },
-    {
-      "q": "Potassium + chlorine →",
-      "a": "Potassium chloride"
-    },
-    {
-      "q": "Lead + oxygen →",
-      "a": "Lead oxide"
-    },
-    {
-      "q": "Calcium + oxygen →",
-      "a": "Calcium oxide"
-    },
-    {
-      "q": "Carbon + Oxygen → ______",
-      "a": "carbon dioxide"
-    },
-    {
-      "q": "______ + Sulfuric acid → Zinc sulfate + Hydrogen",
-      "a": "zinc"
-    },
-    {
-      "q": "______ + Chlorine → Copper chloride",
-      "a": "copper"
-    },
-    {
-      "q": "Hydrogen + Copper oxide → ______ + Water",
-      "a": "copper"
-    },
-    {
-      "q": "Magnesium + ______ acid → Magnesium sulfate + Hydrogen",
-      "a": "sulfuric",
-      "also": [
-        "sulphuric"
-      ]
-    },
-    {
-      "q": "______ + Copper sulfate → Copper + Magnesium sulfate",
-      "a": "magnesium"
-    },
-    {
-      "q": "When heated: Copper ______ → Copper oxide + Carbon dioxide",
-      "a": "carbonate"
-    },
-    {
-      "q": "Sodium ______ + Hydrochloric acid → Sodium chloride + Water",
-      "a": "hydroxide"
-    },
-    {
-      "q": "Reactants always go on which side of the arrow?",
-      "a": "Left"
-    },
-    {
-      "q": "Products always go on which side of the arrow?",
-      "a": "Right"
-    },
-    {
-      "q": "Eggs + milk + flour →",
-      "a": "Pancake"
-    },
-    {
-      "q": "Hydrochloric acid + magnesium →",
-      "a": "Magnesium chloride + hydrogen"
-    },
-    {
-      "q": "Sulfuric acid + calcium carbonate →",
-      "a": "Water + calcium sulfate + carbon dioxide",
-      "also": [
-        "Water + calcium sulphate + carbon dioxide"
-      ]
-    },
-    {
-      "q": "Copper + sulfur →",
-      "a": "Copper sulfide",
-      "also": [
-        "Copper sulphide"
-      ]
-    },
-    {
-      "q": "Nitric acid + iron oxide →",
-      "a": "Iron nitrate + water"
-    },
-    {
-      "q": "Iron + oxygen → (rusting)",
-      "a": "Iron oxide"
-    },
-    {
-      "q": "Photosynthesis (in light): carbon dioxide + water →",
-      "a": "Glucose + oxygen"
-    },
-    {
-      "q": "Respiration: glucose + oxygen →",
-      "a": "Carbon dioxide + water + energy"
-    }
+    { "group": "Name the compound", "q": "Iron + sulfur → (heated)", "a": "Iron sulfide", "also": ["Iron sulphide"] },
+    { "group": "Name the compound", "q": "Iron + oxygen → (burned)", "a": "Iron oxide" },
+    { "group": "Name the compound", "q": "Magnesium + oxygen → (burned)", "a": "Magnesium oxide" },
+    { "group": "Name the compound", "q": "Sulfur + oxygen → (burned)", "a": "Sulfur dioxide", "also": ["Sulphur dioxide"] },
+    { "group": "Name the compound", "q": "Hydrogen + oxygen → (burned)", "a": "Water" },
+    { "group": "Name the compound", "q": "Magnesium + sulfur → (heated)", "a": "Magnesium sulfide", "also": ["Magnesium sulphide"] },
+    { "group": "Name the compound", "q": "Aluminium + chlorine → (heated)", "a": "Aluminium chloride" },
+    { "group": "Name the compound", "q": "Hydrogen + iodine → (heated)", "a": "Hydrogen iodide" },
+    { "group": "Name the compound", "q": "Carbon + oxygen → (burned)", "a": "Carbon dioxide" },
+    { "group": "Name the compound", "q": "Iron + bromine → (heated)", "a": "Iron bromide" },
+    { "group": "Name the compound", "q": "Potassium + chlorine → (heated)", "a": "Potassium chloride" },
+    { "group": "Name the compound", "q": "Lead + oxygen → (heated)", "a": "Lead oxide" },
+    { "group": "Name the compound", "q": "Calcium + oxygen → (burned)", "a": "Calcium oxide" },
+
+    { "group": "Fill the gap", "q": "Carbon + Oxygen → (burned) ______", "a": "carbon dioxide" },
+    { "group": "Fill the gap", "q": "______ + Sulfuric acid → Zinc sulfate + Hydrogen", "a": "zinc" },
+    { "group": "Fill the gap", "q": "______ + Chlorine → (heated) Copper chloride", "a": "copper" },
+    { "group": "Fill the gap", "q": "Hydrogen + Copper oxide → (heated) ______ + Water", "a": "copper" },
+    { "group": "Fill the gap", "q": "Magnesium + ______ acid → Magnesium sulfate + Hydrogen", "a": "sulfuric", "also": ["sulphuric"] },
+    { "group": "Fill the gap", "q": "______ + Copper sulfate → Copper + Magnesium sulfate", "a": "magnesium" },
+    { "group": "Fill the gap", "q": "Copper ______ → (heated) Copper oxide + Carbon dioxide", "a": "carbonate" },
+    { "group": "Fill the gap", "q": "Sodium ______ + Hydrochloric acid → Sodium chloride + Water", "a": "hydroxide" },
+
+    { "group": "Which side of the arrow?", "q": "Reactants always go on which side of the arrow?", "a": "Left" },
+    { "group": "Which side of the arrow?", "q": "Products always go on which side of the arrow?", "a": "Right" },
+
+    { "group": "Read the equation", "q": "Eggs + milk + flour → (cooked)", "a": "Pancake" },
+    { "group": "Read the equation", "q": "Hydrochloric acid + magnesium →", "a": "Magnesium chloride + hydrogen" },
+    { "group": "Read the equation", "q": "Sulfuric acid + calcium carbonate →", "a": "Water + calcium sulfate + carbon dioxide", "also": ["Water + calcium sulphate + carbon dioxide"] },
+    { "group": "Read the equation", "q": "Copper + sulfur → (heated)", "a": "Copper sulfide", "also": ["Copper sulphide"] },
+    { "group": "Read the equation", "q": "Nitric acid + iron oxide →", "a": "Iron nitrate + water" },
+    { "group": "Read the equation", "q": "Iron + oxygen → (in damp air — rusting)", "a": "Iron oxide" },
+    { "group": "Read the equation", "q": "Photosynthesis: carbon dioxide + water → (in light)", "a": "Glucose + oxygen" },
+    { "group": "Read the equation", "q": "Respiration: glucose + oxygen →", "a": "Carbon dioxide + water + energy" }
   ]
 }

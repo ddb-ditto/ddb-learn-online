@@ -731,36 +731,49 @@ itself, in two parts. `src/data/science/` holds it.
   a mark for the better answer. *Water* and *carbon dioxide* carry no such
   risk — no mark scheme refuses either.
 
-- **A reaction that needs a condition says so.** *Lead carbonate → lead
-  oxide + carbon dioxide* was his book's, correctly copied, and it was
-  still confusing: one substance on the left, two on the right, and nothing
-  on the card to say why it fell apart. The answer is that you heat it, and
-  without that the equation reads as something happening by itself. Reported
-  as "is this phrased correctly?", which is what a card looks like when the
+- **A reaction says what is being done to it.** *Lead carbonate → lead
+  oxide + carbon dioxide* was his book's, correctly copied, and still
+  confusing: one substance on the left, two on the right, and nothing on the
+  card to say why it fell apart. The answer is that you heat it. Reported as
+  "is this phrased correctly?", which is what a card looks like when the
   chemistry is right and a condition is missing.
 
-  The line is **not** "name every condition". It is: state it where the
-  reaction would not happen without it *and* the equation alone does not
-  account for why it did. Two shapes qualify, and both were fixed:
+  **The first version of this rule was too narrow and was overruled, which
+  is why it reads as it does now.** It applied the condition only where the
+  equation could not account for itself — decomposition, where one reactant
+  breaks into two, and photosynthesis, where light is the energy. Thirteen
+  element-plus-element cards were deliberately left, on the argument that
+  both reactants are named so the equation explains itself, and that
+  thirteen cards each opening "when heated" would turn a naming drill into a
+  conditions drill. That argument was put and the answer was to include the
+  context anyway: *heat, stirring etc.* Twenty-two equations carry one now.
 
-  1. **Decomposition** — one reactant breaking into two. *Heating lead
-     carbonate breaks it down…* and *When heated: Copper ______ → Copper
-     oxide + Carbon dioxide*.
-  2. **Photosynthesis** — *(in light)*, which is part of the standard word
-     equation and is the energy that drives it.
+  **One shape, and it is the chemist's: in brackets immediately after the
+  arrow.** *Iron + sulfur → (heated)*, *Magnesium + oxygen → (burned)*,
+  *Eggs + milk + flour → (cooked)*. The sheet's own *(rusting)* was already
+  in that shape and is the precedent. Two shapes shipped first — one card
+  read *When heated:* at the front — and `check_site.py` now fails anything
+  that puts a bracket anywhere else, because two shapes become five.
 
-  Deliberately left: *Iron + sulfur →*, *Copper + sulfur →* and the eleven
-  others like them. Most do need heating to start, but both reactants are
-  named, so the equation accounts for itself — and the question those cards
-  ask is what the compound is **called**, under the "-ide" rule. Thirteen
-  cards each opening "when heated" would turn a naming drill into a
-  conditions drill and teach neither. *Iron + oxygen → (rusting)* already
-  carried its context in brackets, which is the pattern the two fixes follow.
+  *Burned* and *heated* are not the same word carelessly: burning is the
+  reaction with oxygen, so the oxygen ones burn and the rest are heated.
+  Lead is the exception among them — it oxidises on heating rather than
+  burning. And *Iron + oxygen* appears twice on purpose, once *(burned)* and
+  once *(in damp air — rusting)*: same reactants, same product, two
+  conditions, which is the clearest thing on the page about why conditions
+  matter at all.
 
-  The check cannot catch this class. A missing condition is valid JSON,
-  renders correctly and marks correctly; it is only visible to somebody who
-  reads the card and asks why the reaction happened. Topics 1, 2, 4, 5 and 7
-  were audited at the same time and have no equations to get wrong.
+  No condition is written where none is applied — the acid reactions, the
+  displacements, respiration. The absence is not an omission.
+
+  **Dissolving has no stirring or heating content on his sheet**, so none
+  was added. Stirring, warming and smaller pieces all speed it up and all
+  of it would be this site inventing material, which is the one thing this
+  section does not do. It is also a physical change, not a chemical one.
+
+  The check cannot catch a *missing* condition — a bare equation is valid
+  JSON that renders and marks correctly. It asserts the shape, and that the
+  count has not fallen below what the audit found.
 
 - **Nothing identifying goes in.** The sheets carry a teacher's name, a class
   code and a school crest. None of those are in the repository and none
@@ -914,11 +927,31 @@ itself, in two parts. `src/data/science/` holds it.
   change*; its mirror adds nothing the key words have not already drilled
   three times.
 
-  The size problem underneath it is separate and still half-solved. Science
-  skills and word equations are 33 and 31 cards where the other five topics
-  are 5 to 12. Word equations needs grouping rather than cutting — thirteen
-  of its cards are thirteen instances of one rule, so a reader who knows the
-  rule can do all thirteen — and that has not been done.
+- **A long topic is grouped, and the group is a deck as well as a
+  heading.** The size problem under the cut above: science skills and word
+  equations are 33 and 31 cards where the other five topics are 5 to 12,
+  and both were one undifferentiated run of text boxes. Reported twice from
+  use, the second time as *still way too much content*.
+
+  Nothing is removed — all 31 are genuinely *read and write word
+  equations*, so there is nothing honest to cut there. `group` splits them
+  instead: *Name the compound* 13, *Fill the gap* 8, *Which side of the
+  arrow?* 2, *Read the equation* 8; and *Key words* 12, *Writing a method*
+  5, *Results tables*, *Graphs*. Consecutive cards sharing a group are one
+  block, so the order in the file is the order on the page, and a topic
+  declaring no groups renders exactly as before.
+
+  **The deck is the half that earns it.** `flashcards.ts` takes the deck
+  name from each card's `d` and *switches* decks rather than filtering, so
+  passing the group there gives a chip per group and he can practise
+  thirteen cards instead of thirty-one. That is the part that can vanish in
+  silence: a template that kept passing the topic title renders perfectly —
+  one chip, every card behind it — and nothing looks wrong. Proved against
+  exactly that.
+
+  The `<ol>` restarts at 1 in each block, which is the point. Four lists of
+  eight read as four short jobs; thirty-one numbered in one run reads as
+  one long one.
 
   `check_site.py` asserts both halves, because the obvious bug breaks only
   one: the card has to be **present** on the flashcards and **absent** from

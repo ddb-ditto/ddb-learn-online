@@ -375,6 +375,21 @@ const scienceTopics = defineCollection({
        * marking him on a style guide rather than on chemistry.
        */
       also: z.array(z.string()).default([]),
+      /**
+       * Which part of the topic this card belongs to.
+       *
+       * Word equations and science skills are 31 and 33 cards where the
+       * other five topics are 5 to 12, and both were one undifferentiated
+       * list of text boxes. Reported from use: he was struggling with
+       * exactly those two. The group heads a short list in the drill and
+       * names a deck on the flashcards, so thirteen instances of the "-ide"
+       * rule are a thing you can choose to practise rather than the first
+       * thirteen of thirty-one.
+       *
+       * Consecutive cards sharing a group are one block, so the order in
+       * the file is the order on the page.
+       */
+      group: z.string().optional(),
       /** An answer that is a symbol, not a word: drilled by card, not typed. */
       symbol: z.boolean().default(false),
       /**

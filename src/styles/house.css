@@ -1664,6 +1664,18 @@ details.note.aside > p:last-child { margin-bottom: 0; }
 }
 .diffuse .diffgo:hover { opacity: 0.88; }
 
+/* The heading over one block of the drill. Quiet — it is a signpost through
+   a long page, not a section of the document competing with the real
+   headings above it. The list under it restarts at 1, which is the point:
+   four lists of eight read as four short jobs where thirty-one numbered in
+   one run reads as one long one. */
+.recallgroup {
+  font-family: var(--sans); font-size: 0.74rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint);
+  margin: 1.6rem 0 0.2rem; max-width: 42rem;
+}
+.recallgroup:first-of-type { margin-top: 0.8rem; }
+
 .recall { list-style: none; padding: 0; margin: 0.6rem 0 1.6rem; max-width: 42rem; }
 .recall li {
   padding: 0.9rem 0; border-bottom: 1px solid var(--rule);

@@ -2748,6 +2748,106 @@ with sync_playwright() as pw:
             fails.append("no flashcard-only cards were found at all, so this "
                          "check is passing vacuously")
 
+        # --- the groups reach the page, as headings and as decks ---------
+        #
+        # Word equations and science skills are 31 and 33 cards where the
+        # other topics are 5 to 12, and both were one undifferentiated run
+        # of text boxes. The group heads a short list in the drill and names
+        # a deck on the flashcards, and the second of those is the one that
+        # can vanish silently: `flashcards.ts` takes the deck from the
+        # card's `d`, so a template that kept passing the topic title would
+        # still render perfectly — one chip, every card behind it, exactly
+        # as before — and nothing would look wrong.
+        grouped = 0
+        for tf in sorted((REPO / "src/data/science/topics").glob("*.json")):
+            topic = json.loads(tf.read_text(encoding="utf-8"))
+            if not any(r.get("group") for r in topic["recall"]):
+                continue
+            grouped += 1
+            missing = [r["q"] for r in topic["recall"] if not r.get("group")]
+            if missing:
+                fails.append(f"{topic['slug']}: {len(missing)} card(s) declare no "
+                             f"group while the rest do, so they would fall into "
+                             f"whichever block happens to precede them")
+            def order(rows: list) -> list:
+                out: list = []
+                for r in rows:
+                    if not out or out[-1] != r["group"]:
+                        out.append(r["group"])
+                return out
+            want_heads = order([r for r in topic["recall"]
+                                if not (r.get("symbol") or r.get("cardonly"))])
+            want_decks = order(topic["recall"])
+            if len(set(want_heads)) != len(want_heads):
+                fails.append(f"{topic['slug']}: a group is split across two "
+                             f"blocks — cards sharing a group have to be "
+                             f"consecutive in the file")
+            page.goto(f"{ROOT}/science/year-7/{topic['slug']}/")
+            got = page.evaluate("""() => ({
+              heads: [...document.querySelectorAll('.recallgroup')]
+                       .map((e) => e.textContent.trim()),
+              sizes: [...document.querySelectorAll('[data-recall]')]
+                       .map((o) => o.children.length),
+              decks: JSON.parse(document.querySelector('#cards-data').textContent)
+                       .map((c) => c.d),
+              chips: [...document.querySelectorAll('.decks .chip')].length,
+            })""")
+            notes.append(f"{topic['slug']}: blocks {got['sizes']} under "
+                         f"{got['heads']}")
+            if got["heads"] != want_heads:
+                fails.append(f"{topic['slug']}: the drill is headed "
+                             f"{got['heads']}, expected {want_heads}")
+            want_sizes = [sum(1 for r in topic["recall"]
+                              if r.get("group") == g
+                              and not (r.get("symbol") or r.get("cardonly")))
+                          for g in want_heads]
+            if got["sizes"] != want_sizes:
+                fails.append(f"{topic['slug']}: the blocks hold {got['sizes']}, "
+                             f"expected {want_sizes}")
+            got_decks = []
+            for dname in got["decks"]:
+                if not got_decks or got_decks[-1] != dname:
+                    got_decks.append(dname)
+            if got_decks != want_decks:
+                fails.append(f"{topic['slug']}: the flashcards are in decks "
+                             f"{got_decks}, expected one per group: {want_decks} "
+                             f"— he cannot practise a group on its own")
+            if got["chips"] != len(set(want_decks)):
+                fails.append(f"{topic['slug']}: {got['chips']} deck chip(s) "
+                             f"rendered, expected {len(set(want_decks))}")
+        if grouped < 2:
+            fails.append(f"only {grouped} topic(s) declare groups, so this check "
+                         f"is passing on almost nothing")
+
+        # --- a reaction says what is being done to it --------------------
+        #
+        # "Lead carbonate gives lead oxide" was his book's and correctly
+        # copied, and still confusing: one substance on the left, two on the
+        # right, nothing to say why it fell apart. The answer is that you
+        # heat it. The condition goes in brackets immediately after the
+        # arrow, which is where a chemist writes it and what the sheet's own
+        # "(rusting)" already did — two shapes shipped first, with one card
+        # reading "When heated:" at the front instead.
+        shapes = 0
+        for tf in sorted((REPO / "src/data/science/topics").glob("*.json")):
+            topic = json.loads(tf.read_text(encoding="utf-8"))
+            for r in topic["recall"]:
+                q = r["q"]
+                if "\u2192" not in q and "→" not in q:
+                    continue
+                if "(" not in q:
+                    continue
+                shapes += 1
+                if "→ (" not in q:
+                    fails.append(f"{topic['slug']}: {q!r} puts its condition "
+                                 f"somewhere other than in brackets after the "
+                                 f"arrow — one shape, or they drift")
+        notes.append(f"equations carrying a condition: {shapes}")
+        if shapes < 15:
+            fails.append(f"only {shapes} equation(s) say what is being done to "
+                         f"them — the audit found twenty-one, so this is either "
+                         f"a regression or a check passing on almost nothing")
+
         # --- the teacher's revision list ---------------------------------
         #
         # It is the one thing in this section that cannot be worked out from

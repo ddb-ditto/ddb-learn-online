@@ -23,9 +23,16 @@ const { t } = Astro.props;
 const d = t.data;
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-/** Cards, derived from the recall table the way the French ones are. */
+/**
+ * Cards, derived from the recall table the way the French ones are.
+ *
+ * The deck is the card's group where it has one, so the flashcards grow a
+ * chip per group and he can practise thirteen cards instead of thirty-one.
+ * `flashcards.ts` switches decks rather than filtering, which is exactly
+ * what is wanted here: one short deck at a time.
+ */
 const cards = d.recall.map((r) => ({
-  d: d.title, t: "rule" as const, f: r.q, m: r.a,
+  d: r.group ?? d.title, t: "rule" as const, f: r.q, m: r.a,
   ...(r.syllables ? { s: r.syllables } : {}),
 }));
 
@@ -36,6 +43,21 @@ const cards = d.recall.map((r) => ({
  * the flashcards above and out of the drill below.
  */
 const typed = d.recall.filter((r) => !r.symbol && !r.cardonly);
+
+/**
+ * The drill in blocks, so a long page reads as several short lists with a
+ * heading each rather than one wall of text boxes. Consecutive cards
+ * sharing a group are one block — the order in the data file is the order
+ * on the page, and a topic that declares no groups is one unheaded block
+ * exactly as before.
+ */
+const blocks: { name: string; items: typeof typed }[] = [];
+for (const r of typed) {
+  const name = r.group ?? "";
+  const last = blocks[blocks.length - 1];
+  if (last && last.name === name) last.items.push(r);
+  else blocks.push({ name, items: [r] });
+}
 ---
 <Base
   title={`${d.title} — Year 7 Science`}
@@ -82,18 +104,23 @@ const typed = d.recall.filter((r) => !r.symbol && !r.cardonly);
 
   <Section kicker="Then">Write them out</Section>
   <p class="exintro">Type the answer. Spelling counts — it is what you are marked on.</p>
-  <ol class="recall" data-recall>
-    {typed.map((r) => (
-      <li>
-        <p class="rq">{r.q}</p>
-        <input type="text" class="exinput" data-answer={r.a} autocomplete="off"
-               data-also={JSON.stringify(r.also ?? [])}
-               spellcheck="false" aria-label="Your answer" />
-        <button type="button" class="exbtn rcheck">Check</button>
-        <p class="rsaid" hidden></p>
-      </li>
-    ))}
-  </ol>
+  {blocks.map((b) => (
+    <>
+      {b.name && <h3 class="recallgroup">{b.name}</h3>}
+      <ol class="recall" data-recall>
+        {b.items.map((r) => (
+          <li>
+            <p class="rq">{r.q}</p>
+            <input type="text" class="exinput" data-answer={r.a} autocomplete="off"
+                   data-also={JSON.stringify(r.also ?? [])}
+                   spellcheck="false" aria-label="Your answer" />
+            <button type="button" class="exbtn rcheck">Check</button>
+            <p class="rsaid" hidden></p>
+          </li>
+        ))}
+      </ol>
+    </>
+  ))}
 
   <footer class="noprint" slot="footer">
     <span>Year 7 Science · {d.title}</span>

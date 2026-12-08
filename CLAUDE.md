@@ -731,6 +731,37 @@ itself, in two parts. `src/data/science/` holds it.
   a mark for the better answer. *Water* and *carbon dioxide* carry no such
   risk — no mark scheme refuses either.
 
+- **A reaction that needs a condition says so.** *Lead carbonate → lead
+  oxide + carbon dioxide* was his book's, correctly copied, and it was
+  still confusing: one substance on the left, two on the right, and nothing
+  on the card to say why it fell apart. The answer is that you heat it, and
+  without that the equation reads as something happening by itself. Reported
+  as "is this phrased correctly?", which is what a card looks like when the
+  chemistry is right and a condition is missing.
+
+  The line is **not** "name every condition". It is: state it where the
+  reaction would not happen without it *and* the equation alone does not
+  account for why it did. Two shapes qualify, and both were fixed:
+
+  1. **Decomposition** — one reactant breaking into two. *Heating lead
+     carbonate breaks it down…* and *When heated: Copper ______ → Copper
+     oxide + Carbon dioxide*.
+  2. **Photosynthesis** — *(in light)*, which is part of the standard word
+     equation and is the energy that drives it.
+
+  Deliberately left: *Iron + sulfur →*, *Copper + sulfur →* and the eleven
+  others like them. Most do need heating to start, but both reactants are
+  named, so the equation accounts for itself — and the question those cards
+  ask is what the compound is **called**, under the "-ide" rule. Thirteen
+  cards each opening "when heated" would turn a naming drill into a
+  conditions drill and teach neither. *Iron + oxygen → (rusting)* already
+  carried its context in brackets, which is the pattern the two fixes follow.
+
+  The check cannot catch this class. A missing condition is valid JSON,
+  renders correctly and marks correctly; it is only visible to somebody who
+  reads the card and asks why the reaction happened. Topics 1, 2, 4, 5 and 7
+  were audited at the same time and have no equations to get wrong.
+
 - **Nothing identifying goes in.** The sheets carry a teacher's name, a class
   code and a school crest. None of those are in the repository and none
   should be: it is public, and they identify a real child's real school as

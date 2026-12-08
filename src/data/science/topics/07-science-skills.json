@@ -1,0 +1,37 @@
+{
+  "number": 7,
+  "slug": "science-skills",
+  "title": "Science skills",
+  "standfirst": "What makes a method work, where everything goes in a results table, and how a graph is marked.",
+  "summary": "The method checklist, the results-table criteria and the graph scoring grid.",
+  "minutes": 15,
+  "facts": [
+    "When you draw up a table of your results, the independent variable goes in the first column — what we are changing.",
+    "A successful method: a diagram or list of equipment, simple numbered steps in order, impersonal, imperative (bossy) verbs, and exact measurements."
+  ],
+  "recall": [
+    { "q": "A method needs a diagram or a list of what?", "a": "Equipment" },
+    { "q": "How are the steps of a method set out?", "a": "Simple numbered steps in order", "also": ["Numbered steps in order", "In numbered steps"] },
+    { "q": "A method never says “I” or “you”. What word describes that?", "a": "Impersonal", "syllables": "im-per-son-al" },
+    { "q": "What kind of verbs does a method use — the bossy ones?", "a": "Imperative", "syllables": "im-per-a-tive" },
+    { "q": "As well as the steps, what must a method give exactly?", "a": "Measurements", "also": ["Exact measurements"] },
+
+    { "q": "Which variable goes in the left-hand column of a results table?", "a": "Independent", "also": ["The independent variable", "Independent variable"] },
+    { "q": "What is the independent variable?", "a": "What we are changing", "also": ["The one we change", "What is changed"] },
+    { "q": "Which variable goes in the right-hand columns?", "a": "Dependent", "also": ["The dependent variable", "Dependent variable"] },
+    { "q": "Where does the mean average column go?", "a": "On the right of the repeat readings", "also": ["On the right", "Right-hand side"] },
+    { "q": "What must every column in your table have?", "a": "A suitable heading", "also": ["Suitable heading", "A heading", "Heading"] },
+    { "q": "What must you add to the dependent and independent column headers?", "a": "Units" },
+    { "q": "All data, including averages, must be recorded to the same what?", "a": "Level of precision", "also": ["Precision"] },
+    { "q": "What do you draw a results table with?", "a": "A pencil and ruler", "also": ["Pencil and ruler", "A ruler and pencil"] },
+
+    { "q": "Which axis does the independent variable go along?", "a": "x", "also": ["X", "x axis", "The x axis"] },
+    { "q": "Which axis does the dependent variable go up?", "a": "y", "also": ["Y", "y axis", "The y axis"] },
+    { "q": "A graph should fill at least how much of the space available? Give the fraction.", "a": "2/3", "also": ["two thirds", "Two thirds", "⅔"] },
+    { "q": "The numbers along the scales must have the same jump in value. What word describes that?", "a": "Linear", "syllables": "lin-e-ar" },
+    { "q": "As well as being labelled, what must be shown for each axis?", "a": "Units", "also": ["The units"] },
+    { "q": "A graph title must be appropriate and what else?", "a": "Underlined" },
+    { "q": "Points must be plotted accurately to within how many small squares?", "a": "1", "also": ["One", "+/- 1", "1 small square"] },
+    { "q": "A line of best fit is a single fine line. It is a straight line or a what?", "a": "Curve", "also": ["A curve"] }
+  ]
+}

@@ -695,12 +695,13 @@ itself, in two parts. `src/data/science/` holds it.
   An item with a page on this site links to it and an item without one is
   plain text. **No note says which is which**, because tapping tells him in
   a second and a note would be a status report for the person who built the
-  site. Three of the seven link today.
+  site. All seven link now.
 
-  **Four of the seven have no material here and none can be written from
-  this repository**: diffusion, dissolving, conservation of mass, and the
-  science skills. Writing them would be inventing science, which is the rule
-  this section is built on. They need the class's own sheets.
+  They did not to begin with: four had no material here and none could be
+  written from this repository — diffusion, dissolving, conservation of mass
+  and the science skills. Saying so plainly, each time, is what got the
+  photographs sent. **The list is the shopping list**, and an unlinked row
+  is a request, not a gap to paper over by inventing the topic.
 
   `check_site.py` asserts every item in the file reaches the page, verbatim
   and in order, and that the links resolve — a revision list that silently
@@ -792,6 +793,35 @@ itself, in two parts. `src/data/science/` holds it.
   wrong — so `check_site.py` types each declared alternative into its own
   card in a browser and asserts it is marked right. Proved by patching the
   built bundle to mark on the main answer alone.
+
+  **It earns its keep well beyond the spelling it was built for.** Science
+  skills is twenty-one cards of which fifteen carry alternatives, because
+  almost every answer there has more than one honest form: *x* and *x axis*,
+  *2/3* and *two thirds*, *Independent* and *Independent variable*, *A
+  pencil and ruler* and *Pencil and ruler*. The question being asked is
+  whether he knows where the independent variable goes, and an article or a
+  trailing noun is not part of that. Where a card would be marking phrasing
+  rather than knowledge, list the forms instead of picking one.
+
+- **The science skills page is three printed grids and one list of his
+  own.** The method checklist is his handwriting — *diagram or list of
+  equipment, simple numbered steps in order, impersonal, imperative (bossy)
+  verbs, exact measurements* — and the results-table criteria and the graph
+  scoring grid are printed sheets stuck into the book, so both go in
+  verbatim.
+
+  **His own results table breaks one of the criteria it is stuck next to**,
+  which is worth knowing and is not the page's business to say. The sheet
+  requires all data including averages at the same level of precision, one
+  decimal place; the last average in his table is written to four. That was
+  raised with the parent and left off the page, which is the rule: a pack
+  never tells the learner what he got wrong, and the criterion is drilled
+  without any example attached to him.
+
+  **Fair tests are the one part of that revision line still thin.**
+  Independent and dependent variables are here and drilled; a control
+  variable, and the phrase *fair test* itself, appear nowhere in the
+  photographs.
 
 - **An answer that is a symbol is drilled by card, not typed.** One recall
   answer is the reaction arrow. Asking a twelve-year-old to type `→` is
